@@ -14,10 +14,12 @@ from parkrun.models.pb import PB
 from parkrun.api.cache import max_parkruns_in_year, most_recent_parkrun, HR_RESULT_START, HR_RESULT_END
 from parkrun.graphs.activity import _get_num_months
 from parkrun.maps.latest_update_map import latest_update_map
+from parkrun.maps.londone_map import londone_map
 from parkrun.maps.voronoi import voronoi_cells, voronoi_layer
 from parkrun import _env_strtobool, projected_age_range
 from parkrun.tables.table_printer import TablePrinter
 from parkrun.tables.achievements.periodic_table import ELEMENTS, normalise, can_spell, elements_by_rarity, best_assignment, periodic_table_achieved
+import html
 import io
 import os
 import random
@@ -694,6 +696,54 @@ class TestLatestUpdateMap(unittest.TestCase):
         with patch("parkrun.maps.latest_update_map.map_events") as map_events:
             latest_update_map({}, datetime.date(2026, 10, 17))
         map_events.assert_not_called()
+
+class TestLonDoneMap(unittest.TestCase):
+    def setUp(self):
+        # One from each list, plus a junior and an unrelated event that should be left off
+        self.lon_done = make_event(1, "Bushy Park")
+        self.lon_done_plus = make_event(2, "Gunpowder")
+        self.lon_done_plus_plus = make_event(3, "Black Park")
+        self.junior = make_event(4, "Grovelands", series=2)
+        self.other = make_event(5, "Not In London")
+        self.events = [self.lon_done, self.lon_done_plus, self.lon_done_plus_plus, self.junior, self.other]
+
+    def run_map(self, runner_ids: list[int], runner: Runner | None = None) -> Any:
+        with (
+            patch("parkrun.maps.londone_map.fetch_events", return_value=self.events),
+            patch("parkrun.maps.londone_map.fetch_runner_results", return_value=runner),
+            patch("parkrun.maps.londone_map.map_events") as map_events,
+            self.assertLogs("parkrun.maps.londone_map", "WARNING"),
+        ):
+            londone_map(runner_ids)
+        map_events.assert_called_once()
+        return map_events.call_args
+
+    def test_one_runner(self):
+        runner = make_runner([make_result(self.lon_done_plus), make_result(self.lon_done_plus), make_result(self.other)], name="Alice & co")
+        events, _, colour, popup_html, voronoi, legend = self.run_map([1], runner).args
+        self.assertEqual(list(events), [self.lon_done, self.lon_done_plus, self.lon_done_plus_plus])
+        self.assertTrue(voronoi)
+        self.assertEqual([colour(event) for event in events], ["red", "green", "purple"])
+        self.assertEqual(popup_html(self.lon_done), "<b>Bushy Park</b><br>LonDone<br>Not done")
+        self.assertEqual(popup_html(self.lon_done_plus), "<b>Gunpowder</b><br>LonDone+<br>Done 2 times")
+        self.assertEqual(legend, {html.escape(runner.format_identity()): "green", "LonDone": "red", "LonDone+": "orange", "LonDone++": "purple"})
+
+    def test_done_once(self):
+        runner = make_runner([make_result(self.lon_done)])
+        _, _, colour, popup_html, _, _ = self.run_map([1], runner).args
+        self.assertEqual(colour(self.lon_done), "green")
+        self.assertEqual(popup_html(self.lon_done), "<b>Bushy Park</b><br>LonDone<br>Done 1 time")
+
+    def test_no_runners(self):
+        events, _, colour, popup_html, _, legend = self.run_map([]).args
+        self.assertEqual([colour(event) for event in events], ["red", "orange", "purple"])
+        self.assertEqual(popup_html(self.lon_done_plus_plus), "<b>Black Park</b><br>LonDone++")
+        self.assertEqual(legend, {"LonDone": "red", "LonDone+": "orange", "LonDone++": "purple"})
+
+    def test_multiple_runners_error(self):
+        with patch("parkrun.maps.londone_map.fetch_runner_results") as fetch_runner_results, self.assertRaises(ValueError):
+            londone_map([1, 2])
+        fetch_runner_results.assert_not_called()
 
 class TestTablePrinter(unittest.TestCase):
     COLUMNS: list[tuple[str, Any]] = [("Name", "60%"), ("Count", 6), ("Place", "40%")]

@@ -13,6 +13,7 @@ from parkrun.graphs.activity import activity_graph
 from parkrun.graphs.age_grades import age_grade_graph
 from parkrun.graphs.times import time_graph
 from parkrun.maps.event_map import event_map
+from parkrun.maps.londone_map import londone_map
 from parkrun.tables.achievements import achievements
 from parkrun.tables.common_run_comparison import common_run_comparison
 from parkrun.tables.latest_update import latest_update
@@ -25,6 +26,7 @@ command_funcs: dict[str, Callable[[list[int], datetime.date, datetime.date], Non
     "age_grades": age_grade_graph,
     "times": time_graph,
     "map": event_map,
+    "londone_map": londone_map,
     "achievements": achievements,
     "compare": common_run_comparison,
     "latest": latest_update,
@@ -38,14 +40,17 @@ command_funcs: dict[str, Callable[[list[int], datetime.date, datetime.date], Non
     "stats": runner_stats,
 }
 
+# Commands that show no parkrunners when none are given, rather than those in env
+MAPS_WITHOUT_ENV_DEFAULT: set[str] = {"map", "londone_map"}
+
 def cli():
 
     parser = argparse.ArgumentParser(
-        description="Print statistic tables or show graphs about parkrun results. The first positional argument must be the table or graph to show and all subsequent positional arguments must be integer parkrunner IDs of those to show. If no parkrunner IDs are given, use all environment variables starting with PARKRUNNER_ (e.g. those in the .env file), except for event_map which then shows no parkrunners."
+        description="Print statistic tables or show graphs about parkrun results. The first positional argument must be the table or graph to show and all subsequent positional arguments must be integer parkrunner IDs of those to show. If no parkrunner IDs are given, use all environment variables starting with PARKRUNNER_ (e.g. those in the .env file), except for map and londone_map which then show no parkrunners (londone_map takes at most one)."
     )
 
     parser.add_argument("command", choices=command_funcs.keys(), help="The table or graph to run")
-    parser.add_argument("runner", type=lambda arg: int(arg) if arg.isnumeric() else arg, nargs="*", help="Parkrunners to analyse. If none are given, use all environment variables starting with PARKRUNNER_ (e.g. those in the .env file), except for event_map which then shows no parkrunners. For each integer, use that as the parkrunner's ID. For each string, use the environment variable PARKRUNNER_<argument>.")
+    parser.add_argument("runner", type=lambda arg: int(arg) if arg.isnumeric() else arg, nargs="*", help="Parkrunners to analyse. If none are given, use all environment variables starting with PARKRUNNER_ (e.g. those in the .env file), except for map and londone_map which then show no parkrunners (londone_map takes at most one). For each integer, use that as the parkrunner's ID. For each string, use the environment variable PARKRUNNER_<argument>.")
     parser.add_argument("-s", "--start", type=datetime.date.fromisoformat, nargs="?", default=datetime.date.min, help="Date to start from, in any format accepted by datetime.date.fromisoformat, defaulting to forever")
     parser.add_argument("-e", "--end", type=datetime.date.fromisoformat, nargs="?", default=datetime.date.max, help="Date to end at, in any format accepted by datetime.date.fromisoformat, defaulting to forever")
     parser.add_argument("--cache-force-valid", action=argparse.BooleanOptionalAction, help="Force existing cache to be used even if out of date. This overrides the CACHE_FORCE_VALID environment variable, if it was set. This can be useful if you know it's up to date, but the current time is in the window where it's not certain results have come out yet so keeps refreshing.")
@@ -57,8 +62,8 @@ def cli():
 
     args = parser.parse_args()
 
-    # Default to all in environment variables, except the map can show none
-    if len(args.runner) == 0 and args.command != "map":
+    # Default to all in environment variables, except the maps can show none
+    if len(args.runner) == 0 and args.command not in MAPS_WITHOUT_ENV_DEFAULT:
         runner_ids: list[int] = parkrun.ALL_PARKRUNNER_IDS
     else:
         runner_ids: list[int] = []

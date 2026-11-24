@@ -88,6 +88,22 @@ $ prcli map darren_wood
 
 ![](img/Local%20Map%20Parkruns%20Voronoi%20Darren%20WOOD.png)
 
+### Map of LonDone, LonDone+ and LonDone++ parkruns
+
+```text
+$ prcli londone_map
+```
+
+![](img/LonDone%20Map.png)
+
+### Map of LonDone, LonDone+ and LonDone++ parkruns done by Darren WOOD
+
+```text
+$ prcli londone_map darren_wood
+```
+
+![](img/LonDone%20Map%20Darren%20WOOD.png)
+
 ## Installation
 
 From the root directory of the repo:
