@@ -52,7 +52,7 @@ def latest_update(runner_ids: list[int], start_date: datetime.date, end_date: da
     ], get_table_max_width(), incremental) as table:
         for runner_id in runner_ids:
             runner: Runner = fetch_runner_results(runner_id, start_date, end_date)
-            result: RunnerResult = runner.latest_result
+            result: RunnerResult | None = runner.latest_result
 
             # Skip parkrunners who didn't do the most recent parkrun
             if result is None or result.date != most_recent_parkrun_date:
@@ -63,22 +63,28 @@ def latest_update(runner_ids: list[int], start_date: datetime.date, end_date: da
             results_at_location: list[RunnerResult] = list(filter(lambda r: r.location == result.location, runner.results))
             times_at_location: int = len(results_at_location)
 
+            # Results are in descending order of date so the latest result is
+            # first. It's only a PB if it's strictly better than every previous
+            # result, not if it equals one
+            previous_results: list[RunnerResult] = runner.results[1:]
+            previous_results_at_location: list[RunnerResult] = results_at_location[1:]
+
             time_extra: str = ""
-            if result.time.timedelta == runner.best_times[0].time.timedelta:
+            if all(result.time.timedelta < r.time.timedelta for r in previous_results):
                 time_extra = " (global PB)"
-            elif times_at_location > 1 and all(result.time.timedelta <= r.time.timedelta for r in results_at_location):
+            elif previous_results_at_location and all(result.time.timedelta < r.time.timedelta for r in previous_results_at_location):
                 time_extra = " (event PB)"
 
             position_extra: str = ""
-            if result.position.value == runner.best_positions[0].position.value:
+            if all(result.position.value < r.position.value for r in previous_results):
                 position_extra = " (global PB)"
-            elif times_at_location > 1 and all(result.position.value <= r.position.value for r in results_at_location):
+            elif previous_results_at_location and all(result.position.value < r.position.value for r in previous_results_at_location):
                 position_extra = " (event PB)"
 
             age_grade_extra: str = ""
-            if result.age_grade.value == runner.best_age_grades[0].age_grade.value:
+            if all(result.age_grade.value > r.age_grade.value for r in previous_results):
                 age_grade_extra = " (global PB)"
-            elif times_at_location > 1 and all(result.age_grade.value >= r.age_grade.value for r in results_at_location):
+            elif previous_results_at_location and all(result.age_grade.value > r.age_grade.value for r in previous_results_at_location):
                 age_grade_extra = " (event PB)"
 
             table.add_row([
