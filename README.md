@@ -149,6 +149,7 @@ Settings are read from `.env` (copy `.env.example`) and most can be overridden w
 | `MIN_SECS_BETWEEN_QUERIES` | 5 | Minimum seconds between requests to the parkrun website |
 | `REQUEST_TIMEOUT_SECS` | 5 | Seconds to wait for the parkrun website to connect or send data before falling back to the cache |
 | `MIN_LOG_LEVEL` | WARNING | Minimum level of log messages to show |
+| `ORIGIN` | | Where `next_event` measures distances from: an event name or `lat,long`. Defaults to the parkrunner's most common location |
 
 ## How it works
 

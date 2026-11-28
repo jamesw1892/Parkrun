@@ -1,4 +1,5 @@
 import datetime
+import math
 from collections import Counter
 from typing import Any
 
@@ -95,3 +96,15 @@ def date_description(start_date: datetime.date, end_date: datetime.date) -> str:
             return f"since {start_date}"
         else:
             return f"between {start_date} and {end_date}"
+
+EARTH_RADIUS_KM: float = 6371.0
+
+def distance_km(lat1: float, long1: float, lat2: float, long2: float) -> float:
+    """
+    Return the great circle distance in km between two points given in degrees,
+    using the haversine formula.
+    """
+
+    lat1, long1, lat2, long2 = map(math.radians, (lat1, long1, lat2, long2))
+    a: float = math.sin((lat2 - lat1) / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin((long2 - long1) / 2) ** 2
+    return 2 * EARTH_RADIUS_KM * math.asin(min(1.0, math.sqrt(a)))

@@ -62,6 +62,15 @@ _CACHE_FORCE_VALID: bool = _env_strtobool("CACHE_FORCE_VALID", False)
 _CACHE_FORCE_INVALID: bool = _env_strtobool("CACHE_FORCE_INVALID", False)
 _MIN_SECS_BETWEEN_QUERIES: int = int(os.getenv("MIN_SECS_BETWEEN_QUERIES", 5))
 _REQUEST_TIMEOUT_SECS: float = float(os.getenv("REQUEST_TIMEOUT_SECS", 5))
+# Event name or "lat,long" to measure distances from, or None for the
+# parkrunner's most common location
+_ORIGIN: str | None = os.getenv("ORIGIN") or None
+# Number of events for next_event to list, or None for its default
+_NEXT_EVENT_LIMIT: int | None = None
+# Names of the achievements to show options for, or None for all
+_ACHIEVEMENTS: list[str] | None = None
+# Parts of an achievement's ticklist to show options for, or None for all left
+_PARTS: list[str] | None = None
 
 def get_cache_force_valid() -> bool:
     return _CACHE_FORCE_VALID
@@ -77,6 +86,18 @@ def get_min_secs_between_queries() -> int:
 
 def get_request_timeout_secs() -> float:
     return _REQUEST_TIMEOUT_SECS
+
+def get_origin() -> str | None:
+    return _ORIGIN
+
+def get_next_event_limit() -> int | None:
+    return _NEXT_EVENT_LIMIT
+
+def get_achievements() -> list[str] | None:
+    return _ACHIEVEMENTS
+
+def get_parts() -> list[str] | None:
+    return _PARTS
 
 # Log to stderr, only from this package and the script being run
 stderr_handler = logging.StreamHandler()

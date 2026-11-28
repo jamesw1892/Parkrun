@@ -18,7 +18,13 @@ from parkrun.maps.londone_map import londone_map
 from parkrun.maps.voronoi import voronoi_cells, voronoi_layer
 from parkrun import _env_strtobool, projected_age_range
 from parkrun.tables.table_printer import TablePrinter
-from parkrun.tables.achievements.periodic_table import ELEMENTS, normalise, can_spell, elements_by_rarity, best_assignment, periodic_table_achieved
+from parkrun.tables.achievements.periodic_table import ELEMENTS, normalise, can_spell, elements_by_rarity, best_assignment, periodic_table_achieved, addition, periodic_table_addition
+from parkrun.tables.achievements import location_achievements
+from parkrun.tables.achievements.next_event import format_periodic_table_moves, new_event_distances, next_event, parse_origin, resolve_origin
+from parkrun.maps.next_event_map import next_event_map
+from parkrun.models.origin import Origin
+from parkrun.api.utils import distance_km
+from contextlib import redirect_stdout
 import html
 import io
 import os
@@ -856,6 +862,317 @@ class TestTablePrinter(unittest.TestCase):
                 table.add_row(self.ROWS[0])
                 raise KeyError
         self.assertEqual(out.getvalue(), "")
+
+class TestDistanceKm(unittest.TestCase):
+    @parameterized.expand([
+        ("same point", (51.5, -0.1, 51.5, -0.1), 0.0),
+        ("one degree along equator", (0, 0, 0, 1), 111.19),
+        ("across antimeridian", (0, 179.5, 0, -179.5), 111.19),
+        ("pole to pole", (90, 0, -90, 0), 20015.09),
+        ("antipodes", (10, 20, -10, -160), 20015.09),
+    ])
+    def test_distance_km(self, _description: str, points: tuple[float, float, float, float], expected: float):
+        self.assertAlmostEqual(distance_km(*points), expected, places=1)
+
+class TestPeriodicTableAddition(unittest.TestCase):
+    ELEMENTS: list[str] = ["A", "Ab", "Ac", "B", "Ba", "Bc", "C", "Ca", "Cb"]
+
+    @staticmethod
+    def random_location_names(rng: random.Random) -> list[str]:
+        return list(dict.fromkeys("".join(rng.choice("abc") for _ in range(rng.randint(1, 4))).capitalize() for _ in range(rng.randint(1, 7))))
+
+    def test_best_assignment_extend(self):
+        rng = random.Random(0)
+        for _ in range(200):
+            location_names = self.random_location_names(rng)
+            for i in range(len(location_names) + 1):
+                before = best_assignment(self.ELEMENTS, location_names[:i])
+                before_copy = dict(before)
+                extended = best_assignment(self.ELEMENTS, location_names[i:], before, dict())
+                self.assertEqual(extended, best_assignment(self.ELEMENTS, location_names), location_names)
+                self.assertEqual(before, before_copy, "Previous assignment modified")
+
+    @parameterized.expand([
+        ("nothing assigned", ["H", "He"], {}, "Hill", ("H", [("Hill", "H")])),
+        ("free element", ["H", "He"], {"H": "Heath"}, "Hope", ("He", [("Hope", "He")])),
+        ("move to make room", ["H", "He"], {"H": "Heath"}, "Hill", ("He", [("Hill", "H"), ("Heath", "He")])),
+        ("free element with others taken", ["B", "Be", "Br"], {"Br": "Bere", "Be": "Bee"}, "Bay", ("B", [("Bay", "B")])),
+        ("long chain", ["B", "Be", "Br"], {"B": "Bee", "Be": "Bere"}, "Bay", ("Br", [("Bay", "B"), ("Bee", "Be"), ("Bere", "Br")])),
+        ("no room", ["H", "He"], {"H": "Hill"}, "Hall", None),
+        ("cannot spell", ["H"], {}, "Park", None),
+        ("free element preferred to moving", ["H", "He", "Ho"], {"H": "Hill"}, "Hoe", ("He", [("Hoe", "He")])),
+    ])
+    def test_addition(self, _description: str, elements: list[str], assignment: dict[str, str], new_location_name: str, expected: tuple[str, list[tuple[str, str]]] | None):
+        self.assertEqual(addition(elements, assignment, new_location_name), expected)
+
+    def test_addition_matches_best_assignment(self):
+        rng = random.Random(0)
+        for _ in range(200):
+            location_names = self.random_location_names(rng)
+            for i in range(len(location_names)):
+                before = best_assignment(self.ELEMENTS, location_names[:i])
+                after = best_assignment(self.ELEMENTS, location_names[:i + 1])
+                result = addition(self.ELEMENTS, before, location_names[i])
+                description = f"{location_names[:i + 1]}: {result}"
+
+                self.assertEqual(result is not None, len(after) == len(before) + 1, description)
+                if result is None:
+                    continue
+
+                # The moves applied to the previous assignment give the new one
+                element, moves = result
+                location_to_element = {location_name: e for e, location_name in before.items()}
+                location_to_element.update(moves)
+                self.assertEqual(moves[0][0], location_names[i], description)
+                self.assertEqual(moves[-1][1], element, description)
+                self.assertEqual(set(after) - set(before), {element}, description)
+                self.assertEqual({e: location_name for location_name, e in location_to_element.items()}, after, description)
+
+    def test_periodic_table_addition(self):
+        runner = make_runner([make_result(make_event(1, "Heath"))])
+        with patch("parkrun.tables.achievements.periodic_table.elements_by_rarity", return_value=["H", "He"]):
+            addition_func = periodic_table_addition(runner)
+        self.assertEqual(addition_func("Hill"), ("He", [("Hill", "H"), ("Heath", "He")]))
+        self.assertEqual(addition_func("Hall"), ("He", [("Hall", "H"), ("Heath", "He")]))
+        self.assertIsNone(addition_func("Park"))
+
+    @parameterized.expand([
+        ("direct", [("Frome", "Fr")], ""),
+        ("one move", [("Teddington", "Te"), ("Tring", "Tb")], "takes Te, Tring moves to Tb"),
+        ("two moves", [("Bay", "B"), ("Bee", "Be"), ("Bere", "Br")], "takes B, Bee moves to Be, Bere moves to Br"),
+    ])
+    def test_format_periodic_table_moves(self, _description: str, moves: list[tuple[str, str]], expected: str):
+        self.assertEqual(format_periodic_table_moves(moves), expected)
+
+class TestNextEvent(unittest.TestCase):
+    def setUp(self):
+        self.home = make_event(1, "Apple", 0, 0)
+        self.away = make_event(2, "Orchard", 0, 1)
+        self.events = [self.home, self.away, make_event(3, "Orchard juniors", 0, 0.5, series=2)]
+
+    @parameterized.expand([
+        ("lat long", "51.5,-0.25", Origin("51.5, -0.25", 51.5, -0.25)),
+        ("lat long with spaces", " -12 , 34.5 ", Origin("-12.0, 34.5", -12.0, 34.5)),
+        ("event name", "orchard", Origin("Orchard", 0, 1, make_event(2, "Orchard", 0, 1))),
+    ])
+    def test_parse_origin(self, _description: str, origin: str, expected: Origin):
+        self.assertEqual(parse_origin(origin, self.events), expected)
+
+    def test_parse_origin_suggests_close_matches(self):
+        with self.assertRaisesRegex(ValueError, "did you mean 'Orchard'"):
+            parse_origin("Orchrd", self.events)
+
+    def test_parse_origin_out_of_range(self):
+        with self.assertRaises(ValueError):
+            parse_origin("91,0", self.events)
+
+    def resolve(self, runner: Runner, origin_setting: str | None = None) -> Origin:
+        with (
+            patch("parkrun.tables.achievements.next_event.fetch_events", return_value=self.events),
+            patch("parkrun.tables.achievements.next_event.get_origin", return_value=origin_setting),
+        ):
+            return resolve_origin(runner)
+
+    def test_resolve_origin_most_common(self):
+        gone = make_event(0, "Gone (discontinued)")
+        runner = make_runner([make_result(self.away), make_result(gone), make_result(gone), make_result(self.home), make_result(self.home)])
+        self.assertEqual(self.resolve(runner).event, self.home)
+
+    def test_resolve_origin_tie_most_recent(self):
+        runner = make_runner([make_result(self.away), make_result(self.home), make_result(self.home), make_result(self.away)])
+        self.assertEqual(self.resolve(runner).event, self.away)
+
+    def test_resolve_origin_setting(self):
+        runner = make_runner([make_result(self.home)])
+        self.assertEqual(self.resolve(runner, "Orchard").event, self.away)
+
+    def test_resolve_origin_no_results(self):
+        with self.assertRaises(ValueError):
+            self.resolve(make_runner())
+
+    def test_new_event_distances(self):
+        far = make_event(4, "Far", 0, 3)
+        self.events.insert(0, far)
+        runner = make_runner([make_result(self.home)])
+        with patch("parkrun.tables.achievements.next_event.fetch_events", return_value=self.events):
+            distances = new_event_distances(runner, Origin.from_event(self.home))
+        # Done and junior events are left out, and nearest come first
+        self.assertEqual(list(distances), [self.away, far])
+        self.assertAlmostEqual(distances[self.away], 111.19, places=1)
+
+    def test_next_event_needs_one_runner(self):
+        with patch("parkrun.tables.achievements.next_event.fetch_runner_results") as fetch_runner_results:
+            for runner_ids in ([], [1, 2]):
+                with self.assertRaisesRegex(ValueError, "exactly one parkrunner"):
+                    next_event(runner_ids, datetime.date.min, datetime.date.max)
+            fetch_runner_results.assert_not_called()
+
+    def run_command(
+        self,
+        command: Any,
+        events: list[Event],
+        runner: Runner,
+        map_target: str,
+        elements: list[str] | None = None,
+        limit: int | None = None,
+        achievements: list[str] | None = None,
+        parts: list[str] | None = None,
+    ) -> tuple[str, Any]:
+        """
+        Run the command on the runner with the given events and settings,
+        returning what it printed and the call to its map function.
+        """
+
+        location_achievements.cache_clear()
+        out = io.StringIO()
+        try:
+            with (
+                patch("parkrun.tables.achievements.fetch_events", return_value=events),
+                patch("parkrun.tables.achievements.next_event.fetch_events", return_value=events),
+                patch("parkrun.tables.achievements.next_event.fetch_runner_results", return_value=runner),
+                patch("parkrun.tables.achievements.next_event.get_origin", return_value=None),
+                patch("parkrun.tables.achievements.next_event.get_next_event_limit", return_value=limit),
+                patch("parkrun.tables.achievements.next_event.get_achievements", return_value=achievements),
+                patch("parkrun.tables.achievements.next_event.get_parts", return_value=parts),
+                patch("parkrun.tables.achievements.periodic_table.elements_by_rarity", return_value=elements or []),
+                patch(map_target) as map_func,
+                redirect_stdout(out),
+            ):
+                command([1], datetime.date.min, datetime.date.max)
+        finally:
+            location_achievements.cache_clear()
+        map_func.assert_called_once()
+        return out.getvalue(), map_func.call_args
+
+    def next_event_setup(self) -> tuple[list[Event], Runner, Event, Event, Event]:
+        gone = make_event(0, "Gone (discontinued)")
+        brean_bay = make_event(5, "Brean Bay", 0, 1)
+        bushy_park = make_event(6, "Bushy Park", 0, 2)
+        ash = make_event(7, "Ash", 0, 3)
+        events = [ash, bushy_park, self.home, brean_bay]
+        runner = make_runner([make_result(gone), make_result(self.home), make_result(self.home)])
+        return events, runner, brean_bay, bushy_park, ash
+
+    def test_next_event(self):
+        events, runner, brean_bay, bushy_park, ash = self.next_event_setup()
+
+        out, call = self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", ["B"], limit=2)
+        origin, progress = call.args
+
+        self.assertEqual(origin.event, self.home)
+        self.assertEqual(progress, {
+            brean_bay: ["Alphabet (B)", "Bay Watch", "Periodic Table (B)"],
+            bushy_park: ["Alphabet (B)", "LonDone", "Periodic Table (B)"],
+            ash: [],
+        })
+        self.assertIn("from Apple", out)
+        # Only up to the limit in the table
+        self.assertIn("Brean Bay", out)
+        self.assertIn("Bushy Park", out)
+        self.assertNotIn("Ash", out)
+
+    def test_next_event_filtered(self):
+        events, runner, brean_bay, bushy_park, _ = self.next_event_setup()
+
+        out, call = self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", ["B"], achievements=["periodic TABLE", "bay watch"])
+        _, progress = call.args
+
+        # Only the given achievements, in the order given, and only events
+        # making progress towards them
+        self.assertEqual(progress, {
+            brean_bay: ["Periodic Table (B)", "Bay Watch"],
+            bushy_park: ["Periodic Table (B)"],
+        })
+        self.assertIn("towards Periodic Table, Bay Watch", out)
+        self.assertNotIn("Alphabet", out)
+
+    def test_next_event_periodic_table_moves(self):
+        heath = make_event(1, "Heath", 0, 0)
+        hill = make_event(2, "Hill", 0, 1)
+        runner = make_runner([make_result(heath)])
+        _, call = self.run_command(next_event, [heath, hill], runner, "parkrun.tables.achievements.next_event.next_event_map", ["H", "He"], achievements=["Periodic Table"])
+        self.assertEqual(call.args[1], {hill: ["Periodic Table (He: takes H, Heath moves to He)"]})
+
+    def test_next_event_unknown_achievement(self):
+        events, runner, _, _, _ = self.next_event_setup()
+        with self.assertRaisesRegex(ValueError, "did you mean 'Alphabet'"):
+            self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=["Alphabett"])
+
+    def alphabet_setup(self) -> tuple[list[Event], Runner, Event, Event, Event]:
+        brook = make_event(5, "Brook", 0, 2)
+        bridge = make_event(6, "Bridge", 0, 1)
+        cedar = make_event(7, "Cedar", 0, 0.5)
+        events = [self.home, brook, bridge, cedar, make_event(8, "Ash", 0, 0.1)]
+        runner = make_runner([make_result(self.home)])
+        return events, runner, brook, bridge, cedar
+
+    def test_next_event_parts(self):
+        events, runner, brook, bridge, _ = self.alphabet_setup()
+
+        out, call = self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=["alphabet"], parts=["b", "A"], limit=1)
+        _, progress = call.args
+
+        # Only events ticking the given parts, all on the map but only up to
+        # the limit in the table
+        self.assertEqual(progress, {bridge: ["Alphabet (B)"], brook: ["Alphabet (B)"]})
+        self.assertIn("towards Alphabet (B, A)", out)
+        self.assertIn("Already done: A", out)
+        self.assertIn("Bridge", out)
+        self.assertNotIn("Brook", out)
+        self.assertNotIn("Cedar", out)
+
+    def test_next_event_parts_periodic_table(self):
+        heath = make_event(1, "Heath", 0, 0)
+        hill = make_event(2, "Hill", 0, 1)
+        hoe = make_event(3, "Hoe", 0, 2)
+        park = make_event(4, "Park", 0, 3)
+        runner = make_runner([make_result(heath)])
+
+        _, call = self.run_command(next_event, [heath, hill, hoe, park], runner, "parkrun.tables.achievements.next_event.next_event_map", ["H", "He", "Ho"], achievements=["Periodic Table"], parts=["he"])
+
+        # Each event is shown under the element it would add next
+        self.assertEqual(call.args[1], {hill: ["Periodic Table (He: takes H, Heath moves to He)"], hoe: ["Periodic Table (He)"]})
+
+    @parameterized.expand([
+        ("none", None),
+        ("two", ["Alphabet", "Bay Watch"]),
+    ])
+    def test_next_event_parts_need_one_achievement(self, _description: str, achievements: list[str] | None):
+        events, runner, _, _, _ = self.alphabet_setup()
+        with self.assertRaisesRegex(ValueError, "--part needs exactly one --achievement"):
+            self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=achievements, parts=["B"])
+
+    def test_next_event_unknown_part(self):
+        events, runner, _, _, _ = self.alphabet_setup()
+        with self.assertRaisesRegex(ValueError, "Unknown Compass Club part 'Norht', did you mean 'North'"):
+            self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=["Compass Club"], parts=["Norht"])
+
+class TestNextEventMap(unittest.TestCase):
+    def setUp(self):
+        self.home = make_event(1, "Home <1>", 0, 0)
+        self.new = make_event(2, "New & Co", 0, 1)
+        self.other = make_event(4, "Other", 0, 3)
+        self.origin = Origin.from_event(self.home)
+
+    def test_next_event_map(self):
+        with patch("parkrun.maps.next_event_map.map_events") as map_events:
+            next_event_map(self.origin, {self.new: ["Alphabet (N)"], self.other: []})
+        events, _ = map_events.call_args.args
+        kwargs = map_events.call_args.kwargs
+        popup_html = kwargs["popup_html"]
+        # Only the new events, not the origin, in the default colour
+        self.assertEqual(list(events), [self.new, self.other])
+        self.assertNotIn("colour", kwargs)
+        self.assertNotIn("legend", kwargs)
+        self.assertTrue(kwargs["voronoi"])
+        self.assertEqual(popup_html(self.new), "<b>New &amp; Co</b><br>111 km from Home &lt;1&gt;<br>Alphabet (N)")
+        self.assertEqual(popup_html(self.other), "<b>Other</b><br>334 km from Home &lt;1&gt;<br>New location only")
+
+    def test_next_event_map_origin_coordinates(self):
+        origin = Origin("1.0, 2.0", 1.0, 2.0)
+        with patch("parkrun.maps.next_event_map.map_events") as map_events:
+            next_event_map(origin, {self.new: ["Alphabet (N)"]})
+        self.assertIn("km from 1.0, 2.0", map_events.call_args.kwargs["popup_html"](self.new))
 
 if __name__ == "__main__":
     unittest.main()

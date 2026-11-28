@@ -50,6 +50,7 @@ Install the test dependency with `pip install -e '.[test]'`.
         - `event_map.py`: Map of all parkrun events in the world, coloured by which of several parkrunners have done them, with who did each and how many times.
         - `londone_map.py`: Map of the LonDone, LonDone+ and LonDone++ achievement events, green if a parkrunner has done them and otherwise coloured by list.
         - `latest_update_map.py`: Map of the events the parkrunners in the latest update table did, coloured by who did each.
+        - `next_event_map.py`: Map of the events in `tables/achievements/next_event.py`: the new events, with their distance and what they'd achieve.
         - `render.py`: Draws events on a folium map and shows it in the browser.
         - `voronoi.py`: Spherical Voronoi diagram of events, as a map layer.
     - `models/`:
@@ -57,6 +58,7 @@ Install the test dependency with `pip install -e '.[test]'`.
         - `age_grade.py`: Age grade of a run.
         - `country.py` / `country_collection.py`: A country with parkruns / many of them.
         - `event.py` / `event_collection.py`: A parkrun event / many of them.
+        - `origin.py`: A place to measure distances to events from: an event or coordinates.
         - `event_result.py`: Finishers and volunteers of a single event on a single date.
         - `event_runner_result.py`: A single finisher's result at a single event on a single date.
         - `pb.py`: Whether a run is a personal best.
@@ -66,8 +68,9 @@ Install the test dependency with `pip install -e '.[test]'`.
         - `time.py`: A finish time or any other parkrun-related time, e.g. total/average.
     - `tables/`:
         - `achievements/`:
-            - `__init__.py`: Side-by-side achievement progress.
-            - `periodic_table.py`: The Periodic Table achievement: matching chemical element symbols to locations that can spell them.
+            - `__init__.py`: Side-by-side achievement progress. Achievements ticked off just by doing locations are defined by a function from an event to the part it achieves, so `next_event` can also ask what a new event would achieve.
+            - `next_event.py`: The nearest events a parkrunner hasn't done and the location achievement progress each would make, optionally only towards some achievements (`--achievement`) or some parts of one (`--part`), then a map. Distances are from `--origin`/`ORIGIN`, defaulting to their most common location. Each achievement from the parkrunner's point of view is a `RunnerAchievement`, which says which part each new event would tick next, including the Periodic Table element and the moves it causes.
+            - `periodic_table.py`: The Periodic Table achievement: matching chemical element symbols to locations that can spell them, and which new locations would add an element.
         - `common_run_comparison.py`: Side-by-side comparison of runs parkrunners did together.
         - `latest_update.py`: Summary of each parkrunner's result at the most recent parkrun between the given dates, then a map of where they went (`maps/latest_update_map.py`).
         - `most_common.py`: A property of each parkrunner's runs, sorted by how often it occurred.

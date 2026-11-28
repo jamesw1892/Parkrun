@@ -4,10 +4,11 @@ location that can spell it, getting as many elements as possible.
 """
 
 from collections import deque
+from collections.abc import Callable
 from functools import cache
 import logging
 import unidecode
-from typing import Sequence
+from typing import Optional, Sequence
 
 from parkrun.api.scraper import fetch_events
 from parkrun.models.runner import Runner
@@ -74,7 +75,12 @@ def elements_by_rarity() -> list[str]:
     return sorted(ELEMENTS, key=lambda element: num_events[element])
 
 
-def best_assignment(elements: Sequence[str], location_names: Sequence[str]) -> dict[str, str]:
+def best_assignment(
+    elements: Sequence[str],
+    location_names: Sequence[str],
+    assignment: Optional[dict[str, str]] = None,
+    candidates: Optional[dict[str, list[str]]] = None,
+) -> dict[str, str]:
     """
     Return an assignment of elements to locations with as many elements
     assigned as possible, where each location is used at most once and each
@@ -115,18 +121,26 @@ def best_assignment(elements: Sequence[str], location_names: Sequence[str]) -> d
     from scratch with a new location added to the end gives the same result as
     adding the new location to the previous assignment.
 
+    So to add locations to a previous result, pass it as assignment (it isn't
+    modified) and only the new locations as location_names.
+
     Each location's search visits each element at most once, so the whole
     thing takes at most locations * edges steps.
+
+    candidates optionally maps location names to the elements they can spell,
+    in the order of elements, and is filled in for any missing. Pass the same
+    one to repeated calls to save recalculating them.
     """
 
     # Precompute the edges of the graph: which elements each location could be
     # used for, in the given order of elements for deterministic results.
-    candidates: dict[str, list[str]] = {
-        location_name: [element for element in elements if can_spell(element, location_name)]
-        for location_name in location_names
-    }
-    element_to_location: dict[str, str] = dict()
-    location_to_element: dict[str, str] = dict()
+    if candidates is None:
+        candidates = dict()
+    for location_name in [*location_names, *(assignment or dict()).values()]:
+        if location_name not in candidates:
+            candidates[location_name] = [element for element in elements if can_spell(element, location_name)]
+    element_to_location: dict[str, str] = dict(assignment or dict())
+    location_to_element: dict[str, str] = {location_name: element for element, location_name in element_to_location.items()}
 
     def try_assign(new_location_name: str) -> bool:
         """
@@ -176,6 +190,54 @@ def best_assignment(elements: Sequence[str], location_names: Sequence[str]) -> d
     return element_to_location
 
 
+def addition(
+    elements: Sequence[str],
+    assignment: dict[str, str],
+    new_location_name: str,
+    candidates: Optional[dict[str, list[str]]] = None,
+) -> tuple[str, list[tuple[str, str]]] | None:
+    """
+    Given the best assignment of elements to locations (from best_assignment),
+    return the element that would be newly assigned if the new location were
+    added and the moves that would make that happen, or None if it wouldn't
+    add one. The moves are the augmenting path (see best_assignment): each
+    location on it and the element it would then be assigned. The first move
+    is the new location's own and the last is to the newly assigned element,
+    so there's just one if the new location can spell a free element itself.
+    candidates is as for best_assignment.
+    """
+
+    new_assignment: dict[str, str] = best_assignment(elements, [new_location_name], assignment, candidates)
+    if len(new_assignment) == len(assignment):
+        return None
+
+    # Follow the path from the new location: each takes the element of the
+    # next, until one takes the free element
+    location_to_element: dict[str, str] = {location_name: element for element, location_name in new_assignment.items()}
+    moves: list[tuple[str, str]] = []
+    location_name: str = new_location_name
+    while True:
+        element: str = location_to_element[location_name]
+        moves.append((location_name, element))
+        if element not in assignment:
+            return element, moves
+        location_name = assignment[element]
+
+
+def _first_visit_location_names(runner: Runner) -> dict[str, RunnerResult]:
+    """
+    Return the name of each location the runner has visited, in order of first
+    visit, mapped to their first result there.
+    """
+
+    # Results are most recent first so reverse to get the first result at each
+    # location, in order of first visit
+    first_results: dict[str, RunnerResult] = dict()
+    for result in reversed(runner.results):
+        first_results.setdefault(result.location.name, result)
+    return first_results
+
+
 def periodic_table_achieved(runner: Runner) -> dict[str, RunnerResult]:
     """
     Return the best assignment of elements to the locations the runner has
@@ -184,11 +246,19 @@ def periodic_table_achieved(runner: Runner) -> dict[str, RunnerResult]:
     assignments stay as stable as possible as the runner visits new locations.
     """
 
-    # Results are most recent first so reverse to get the first result at each
-    # location, in order of first visit
-    first_results: dict[str, RunnerResult] = dict()
-    for result in reversed(runner.results):
-        first_results.setdefault(result.location.name, result)
-
+    first_results: dict[str, RunnerResult] = _first_visit_location_names(runner)
     assignment: dict[str, str] = best_assignment(elements_by_rarity(), list(first_results))
     return {element: first_results[location_name] for element, location_name in assignment.items()}
+
+
+def periodic_table_addition(runner: Runner) -> Callable[[str], tuple[str, list[tuple[str, str]]] | None]:
+    """
+    Return a function from the name of a location the runner hasn't done to
+    the element it would add to their Periodic Table and the moves needed, as
+    in addition.
+    """
+
+    elements: list[str] = elements_by_rarity()
+    candidates: dict[str, list[str]] = dict()
+    assignment: dict[str, str] = best_assignment(elements, list(_first_visit_location_names(runner)), candidates=candidates)
+    return lambda location_name: addition(elements, assignment, location_name, candidates)

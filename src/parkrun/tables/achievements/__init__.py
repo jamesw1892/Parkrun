@@ -11,6 +11,7 @@ from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.scraper import fetch_events
 from parkrun.api.utils import date_description
 from parkrun.tables.achievements.periodic_table import ELEMENTS, periodic_table_achieved
+from parkrun.models.event import Event
 from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
 import re
@@ -21,6 +22,11 @@ import unidecode
 
 RESULT_TO_EVENT: Callable[[RunnerResult], str] = lambda result: result.format_for_event()
 RESULT_TO_DATE : Callable[[RunnerResult], str] = lambda result: f"{result.date}"
+
+# An achievement ticked off just by doing locations: its name, a function from
+# an event to the part of the ticklist it achieves (which needn't be in the
+# ticklist), the ticklist and how to format the result that achieved a part
+LocationAchievement = tuple[str, Callable[[Event], Any], list[Any], Callable[[RunnerResult], str]]
 
 def each_result(result_func: Callable[[RunnerResult], Any]) -> Callable[[Runner], dict[Any, RunnerResult]]:
     """
@@ -33,31 +39,47 @@ def each_result(result_func: Callable[[RunnerResult], Any]) -> Callable[[Runner]
     # Results are most recent first so earlier results overwrite later ones
     return lambda runner: {result_func(result): result for result in runner.results}
 
-def achievement_location_contains(name: str, ticklist: list[str]) -> tuple[str, Callable[[Runner], dict[Any, RunnerResult]], list[str], Callable[[RunnerResult], str]]:
+def each_location(event_func: Callable[[Event], Any]) -> Callable[[Runner], dict[Any, RunnerResult]]:
     """
-    Return a tuple as required for each achievement with the given name for all
-    locations that contain one of the given substrings in the ticklist.
+    Like each_result but for an achievement where each result's location
+    achieves the part of the ticklist given by the event function.
     """
 
-    def result_func(result: RunnerResult) -> str:
+    return each_result(lambda result: event_func(result.location))
+
+def event_first_letter(event: Event) -> str:
+    return unidecode.unidecode(event.name)[0].upper()
+
+def event_name(event: Event) -> str:
+    return event.name
+
+def location_contains(name: str, ticklist: list[str]) -> LocationAchievement:
+    """
+    Return the location achievement with the given name for all locations that
+    contain one of the given substrings in the ticklist.
+    """
+
+    def event_func(event: Event) -> str:
         for substr in ticklist:
-            if substr.lower() in result.location.name.lower():
+            if substr.lower() in event.name.lower():
                 return substr
         return ""
 
-    return name, each_result(result_func), ticklist, RESULT_TO_EVENT
+    return name, event_func, ticklist, RESULT_TO_EVENT
 
-def achievement_location_matches(name: str, pattern: str | re.Pattern[str]) -> tuple[str, Callable[[Runner], dict[Any, RunnerResult]], list[str], Callable[[RunnerResult], str]]:
+def location_matches(name: str, pattern: str | re.Pattern[str]) -> LocationAchievement:
     """
-    Return a tuple as required for each achievement with the given name for all
-    locations matching the given regular expression pattern.
+    Return the location achievement with the given name for all locations
+    matching the given regular expression pattern.
     """
 
     compiled_pattern: re.Pattern[str] = re.compile(pattern, flags=re.IGNORECASE) if isinstance(pattern, str) else pattern
 
-    ticklist: list[str] = sorted(event.name for event in fetch_events().events_by_id.values() if event.is_adult() and compiled_pattern.search(event.name))
+    ticklist: list[str] = sorted(event.name for event in fetch_events() if event.is_adult() and compiled_pattern.search(event.name))
 
-    return name, each_result(lambda result: result.location.name), ticklist, RESULT_TO_DATE
+    return name, event_name, ticklist, RESULT_TO_DATE
+
+ALPHABET: list[str] = list(string.ascii_uppercase.replace("X", ""))
 
 LON_DONE: list[str] = [
     "Oak Hill",
@@ -159,6 +181,33 @@ LON_DONE_PLUS_PLUS: list[str] = [
 ]
 
 @cache
+def location_achievements() -> tuple[LocationAchievement, ...]:
+    """
+    Return the achievements ticked off just by doing locations, except the
+    Periodic Table since a location's element depends on the others done.
+    """
+
+    return (
+        ("Alphabet", event_first_letter, ALPHABET, RESULT_TO_EVENT),
+        ("LonDone", event_name, LON_DONE, RESULT_TO_DATE),
+        ("LonDone+", event_name, LON_DONE_PLUS, RESULT_TO_DATE),
+        ("LonDone++", event_name, LON_DONE_PLUS_PLUS, RESULT_TO_DATE),
+        location_matches("All Saints", r"\bSt\b"),
+        location_matches("Bay Watch", r"\bBay\b"),
+        location_contains("Compass Club", ["North", "South", "East", "West"]),
+        location_matches("King Of The Castle", r"\bCastle\b"),
+        location_matches("Queen of the Palace", r"\bPalace\b|\bPally\b"),
+    )
+
+def location_parts_achieved(runner: Runner, event_func: Callable[[Event], Any], ticklist: list[Any]) -> set[Any]:
+    """
+    Return the parts of the ticklist of a location achievement that the runner
+    has achieved.
+    """
+
+    return {event_func(event) for event in runner.unique_locations}.intersection(ticklist)
+
+@cache
 def _calc_achievements() -> tuple[tuple[str, Callable[[Runner], dict[Any, RunnerResult]], list[Any], Callable[[RunnerResult], str]], ...]:
 
     # Calculate all strings of the form MM-DD for all days in a (leap) year for use
@@ -170,16 +219,8 @@ def _calc_achievements() -> tuple[tuple[str, Callable[[Runner], dict[Any, Runner
         current += datetime.timedelta(days=1)
 
     return (
-        ("Alphabet", each_result(lambda result: unidecode.unidecode(result.location.name)[0].upper()), list(string.ascii_uppercase.replace("X", "")), RESULT_TO_EVENT),
-        ("LonDone", each_result(lambda result: result.location.name), LON_DONE, RESULT_TO_DATE),
-        ("LonDone+", each_result(lambda result: result.location.name), LON_DONE_PLUS, RESULT_TO_DATE),
-        ("LonDone++", each_result(lambda result: result.location.name), LON_DONE_PLUS_PLUS, RESULT_TO_DATE),
-        achievement_location_matches("All Saints", r"\bSt\b"),
-        achievement_location_matches("Bay Watch", r"\bBay\b"),
+        *((name, each_location(event_func), ticklist, format_result) for name, event_func, ticklist, format_result in location_achievements()),
         ("Calendar Bingo", each_result(lambda result: result.date.strftime("%m-%d")), ALL_DAYS_OF_YEAR, lambda result: f"{result.date.year} {result.location}"),
-        achievement_location_contains("Compass Club", ["North", "South", "East", "West"]),
-        achievement_location_matches("King Of The Castle", r"\bCastle\b"),
-        achievement_location_matches("Queen of the Palace", r"\bPalace\b|\bPally\b"),
         ("Periodic Table", periodic_table_achieved, list(ELEMENTS), RESULT_TO_EVENT),
         ("Stopwatch Bingo", each_result(lambda result: f"{result.time.timedelta.seconds % 60:02}"), [f"{n:02}" for n in range(60)], RESULT_TO_EVENT),
     )
