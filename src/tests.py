@@ -787,7 +787,7 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
     def test_age_category_per_result(self):
         runner = make_runner()
         results = [make_result(self.event_a), make_result(self.event_b, datetime.date(2026, 4, 4))]
-        self.assertEqual(self.format(results, lambda result: age_category_at(runner, result)), "2026-04-04 Beta SM30-34; 2026-04-11 Alpha VM35-39")
+        self.assertEqual(self.format(results, lambda result: age_category_at(runner, result)), "2026-04-04 Beta when SM30-34; 2026-04-11 Alpha when VM35-39")
 
     def test_age_category_unknown(self):
         runner = make_runner()
