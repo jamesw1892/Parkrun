@@ -18,6 +18,10 @@ from parkrun.maps.londone_map import londone_map
 from parkrun.maps.voronoi import voronoi_cells, voronoi_layer
 from parkrun import _env_strtobool, projected_age_range
 from parkrun.tables.table_printer import TablePrinter
+from parkrun.tables.runner_stats import format_events, age_category_at, num_finishers_at
+from parkrun.models.event_result import EventResult
+from parkrun.models.event_runner_result import EventRunnerResult
+from parkrun.api.parkrun_exception import ParkrunException
 from parkrun.tables.achievements.periodic_table import ELEMENTS, normalise, can_spell, elements_by_rarity, best_assignment, periodic_table_achieved, addition, periodic_table_addition
 from parkrun.tables.achievements import location_achievements
 from parkrun.tables.achievements.next_event import format_periodic_table_moves, new_event_distances, next_event, parse_origin, resolve_origin
@@ -750,6 +754,61 @@ class TestLonDoneMap(unittest.TestCase):
         with patch("parkrun.maps.londone_map.fetch_runner_results") as fetch_runner_results, self.assertRaises(ValueError):
             londone_map([1, 2])
         fetch_runner_results.assert_not_called()
+
+class TestRunnerStatsEventInfo(unittest.TestCase):
+    def setUp(self):
+        self.event_a = make_event(1, "Alpha")
+        self.event_b = make_event(2, "Beta")
+        self.event_results: dict[tuple[str, datetime.date], EventResult] = {
+            ("Alpha", datetime.date(2026, 4, 11)): self.make_event_result(self.event_a, [(2, "SM30-34"), (1, "VM35-39"), (4, None)], 3),
+            ("Beta", datetime.date(2026, 4, 4)): self.make_event_result(self.event_b, [(1, "SM30-34")], 10),
+        }
+
+    @staticmethod
+    def make_event_result(event: Event, runners: list[tuple[int, str | None]], num_finishers: int) -> EventResult:
+        event_runner_results: list[EventRunnerResult] = [
+            EventRunnerResult(DUMMY_POSITION, "Name", id_, "Male", AgeCategory(age_category) if age_category is not None else None, DUMMY_AGE_GRADE, "", "", "", DUMMY_TIME)
+            for id_, age_category in runners
+        ]
+        return EventResult(event, 1, datetime.date(2026, 4, 11), event_runner_results, num_finishers)
+
+    def fake_fetch_event_result(self, location_name: str, event_date: datetime.date) -> EventResult:
+        if (location_name, event_date) not in self.event_results:
+            raise ParkrunException("No cache")
+        return self.event_results[(location_name, event_date)]
+
+    def format(self, results: list[RunnerResult], extra: Any) -> str:
+        with patch("parkrun.tables.runner_stats.fetch_event_result", side_effect=self.fake_fetch_event_result):
+            return format_events(results, extra)
+
+    def test_no_extra(self):
+        self.assertEqual(format_events([make_result(self.event_a), make_result(self.event_b, datetime.date(2026, 4, 4))]), "2026-04-04 Beta; 2026-04-11 Alpha")
+
+    def test_age_category_per_result(self):
+        runner = make_runner()
+        results = [make_result(self.event_a), make_result(self.event_b, datetime.date(2026, 4, 4))]
+        self.assertEqual(self.format(results, lambda result: age_category_at(runner, result)), "2026-04-04 Beta SM30-34; 2026-04-11 Alpha VM35-39")
+
+    def test_age_category_unknown(self):
+        runner = make_runner()
+        # Not in the event results, and an event result that can't be fetched
+        not_there = make_result(self.event_a)
+        runner.number = 3
+        unfetchable = make_result(make_event(3, "Gamma"))
+        self.assertEqual(self.format([not_there, unfetchable], lambda result: age_category_at(runner, result)), "2026-04-11 Alpha; 2026-04-11 Gamma")
+
+    def test_no_age_category(self):
+        runner = make_runner()
+        runner.number = 4
+        self.assertEqual(self.format([make_result(self.event_a)], lambda result: age_category_at(runner, result)), "2026-04-11 Alpha")
+
+    def test_num_finishers(self):
+        results = [make_result(self.event_a), make_result(self.event_b, datetime.date(2026, 4, 4)), make_result(make_event(3, "Gamma"))]
+        self.assertEqual(self.format(results, num_finishers_at), "2026-04-04 Beta of 10; 2026-04-11 Alpha of 3; 2026-04-11 Gamma")
+
+    def test_discontinued(self):
+        with patch("parkrun.tables.runner_stats.fetch_event_result", side_effect=ValueError("Event discontinued")):
+            self.assertIsNone(num_finishers_at(make_result()))
 
 class TestTablePrinter(unittest.TestCase):
     COLUMNS: list[tuple[str, Any]] = [("Name", "60%"), ("Count", 6), ("Place", "40%")]

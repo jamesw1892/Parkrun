@@ -9,12 +9,19 @@ class EventResult:
         event_number: int,
         date: datetime.date,
         event_runner_results: list[EventRunnerResult],
+        num_finishers: int,
         #event_volunteer_results: list[EventVolunteerResult], # TODO
     ):
+        """
+        num_finishers includes finishers whose position was never claimed, who
+        aren't in event_runner_results.
+        """
+
         self.event: Event = event
         self.event_number: int = event_number
         self.date: datetime.date = date
         self.event_runner_results: list[EventRunnerResult] = event_runner_results
+        self.num_finishers: int = num_finishers
         #event_volunteer_results: list[EventVolunteerResult] = event_volunteer_results
 
     def __str__(self) -> str:

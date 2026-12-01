@@ -10,7 +10,7 @@ class EventRunnerResult:
         name: str,
         id_: int,
         gender: str,
-        age_category: AgeCategory,
+        age_category: AgeCategory | None,
         age_grade: AgeGrade,
         club: str,
         groups: str,
@@ -21,7 +21,7 @@ class EventRunnerResult:
         self.name: str = name
         self.id_: int = id_
         self.gender: str = gender
-        self.age_category: AgeCategory = age_category
+        self.age_category: AgeCategory | None = age_category
         self.age_grade: AgeGrade = age_grade
         self.club: str = club
         self.groups: str = groups

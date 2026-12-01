@@ -210,12 +210,18 @@ def fetch_event_result(
         cols: list[Tag] = row.find_all("td")
         parkrunner_col: Tag = cols[1].find("div", {"class", "compact"})
 
+        # Some parkrunners have no age category
+        try:
+            age_category = AgeCategory(row.get("data-agegroup"))
+        except:
+            age_category = None
+
         event_runner_results.append(EventRunnerResult(
             position=Position(row.get("data-position")),
             name=row.get("data-name"),
             id_=int(parkrunner_col.find("a")["href"].split("/")[-1]),
             gender=row.get("data-gender"),
-            age_category=AgeCategory(row.get("data-agegroup")),
+            age_category=age_category,
             age_grade=AgeGrade(row.get("data-agegrade")),
             club=row.get("data-club"),
             groups=row.get("data-groups"),
@@ -225,4 +231,4 @@ def fetch_event_result(
 
     # TODO: Volunteers table
 
-    return EventResult(event, event_number, date, event_runner_results)
+    return EventResult(event, event_number, date, event_runner_results, len(finisher_rows) - 1)
