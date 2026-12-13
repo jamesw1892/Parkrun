@@ -662,7 +662,7 @@ class TestVoronoi(unittest.TestCase):
             rng.uniform(-179.99, 179.99, num_points),
         ])
         similarities = self.unit_vectors(points) @ self.unit_vectors(locations).T
-        for (lat, long), similarity in zip(points, similarities):
+        for (lat, long), similarity in zip(points, similarities, strict=True):
             nearest, second_nearest = np.argsort(similarity)[::-1][:2]
             # Cell edges are approximated by short straight lines, so skip
             # points almost equally close to two locations

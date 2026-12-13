@@ -54,8 +54,6 @@ select = [
 ]
 ignore = [
     "E501",  # line-too-long: long lines (e.g. help strings) are deliberate
-    "E731",  # lambda-assignment: assigning short lambdas to names is fine
-    "B905",  # zip-without-explicit-strict: zipped sequences are always equal length
 ]
 
 [tool.ruff.lint.per-file-ignores]

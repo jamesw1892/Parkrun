@@ -41,7 +41,7 @@ def voronoi_layer(events: list[Event], colour: Callable[[Event], str]) -> folium
     if len(event_by_location) < 4:
         logger.warning("Too few event locations to draw a Voronoi diagram")
     else:
-        for event, rings in zip(event_by_location.values(), voronoi_cells(list(event_by_location))):
+        for event, rings in zip(event_by_location.values(), voronoi_cells(list(event_by_location)), strict=True):
             features.append({
                 "type": "Feature",
                 "properties": {"colour": colour(event)},
@@ -102,7 +102,7 @@ def voronoi_cells(locations: list[tuple[float, float]]) -> list[list[Ring]]:
 
     return [
         _cell_rings(sv.vertices[region], centre_long, 90 if i == north_index else -90 if i == south_index else None)
-        for i, ((_, centre_long), region) in enumerate(zip(locations, sv.regions))
+        for i, ((_, centre_long), region) in enumerate(zip(locations, sv.regions, strict=True))
     ]
 
 
@@ -121,7 +121,7 @@ def _cell_rings(vertices: np.ndarray, centre_long: float, pole: float | None) ->
     # Pairing each vertex with the next (rolled round so the last pairs with
     # the first) gives every edge.
     points: list[np.ndarray] = []
-    for start, end in zip(vertices, np.roll(vertices, -1, axis=0)):
+    for start, end in zip(vertices, np.roll(vertices, -1, axis=0), strict=True):
         # Clip as rounding can take the dot product just outside arccos's domain
         angle: float = float(np.arccos(np.clip(np.dot(start, end), -1, 1)))
         steps: int = max(1, int(np.ceil(np.degrees(angle) / VORONOI_EDGE_STEP_DEGREES)))

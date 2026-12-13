@@ -19,12 +19,15 @@ from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
 
 
+def _format_thing_count(thing: Any, count: int) -> str:
+    return f"{thing} ({count})"
+
 def most_common_things_runner(
     runner_ids: list[int],
     runner_to_counter: Callable[[Runner], Counter[Any]],
     start_date: datetime.date,
     end_date: datetime.date,
-    format_thing: Callable[[Any, int], str] | None = None,
+    format_thing: Callable[[Any, int], str] = _format_thing_count,
     sort_key: Callable[[Any, int], float] | None = None,
 ) -> None:
     """
@@ -43,9 +46,6 @@ def most_common_things_runner(
     one has been run, from most ran at to least ran at, call the function like
     this: most_common_things_runner(runner_ids, lambda runner: runner.locations_counter)
     """
-
-    if format_thing is None:
-        format_thing = lambda thing, count: f"{thing} ({count})"
 
     runners: list[Runner] = [fetch_runner_results(runner_id, start_date, end_date) for runner_id in runner_ids]
     counters: list[Counter[Any]] = list(map(runner_to_counter, runners))

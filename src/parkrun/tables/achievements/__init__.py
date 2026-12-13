@@ -22,8 +22,12 @@ from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
 from parkrun.tables.achievements.periodic_table import ELEMENTS, periodic_table_achieved
 
-RESULT_TO_EVENT: Callable[[RunnerResult], str] = lambda result: result.format_for_event()
-RESULT_TO_DATE : Callable[[RunnerResult], str] = lambda result: f"{result.date}"
+
+def result_to_event(result: RunnerResult) -> str:
+    return result.format_for_event()
+
+def result_to_date(result: RunnerResult) -> str:
+    return f"{result.date}"
 
 # An achievement ticked off just by doing locations: its name, a function from
 # an event to the part of the ticklist it achieves (which needn't be in the
@@ -67,7 +71,7 @@ def location_contains(name: str, ticklist: list[str]) -> LocationAchievement:
                 return substr
         return ""
 
-    return name, event_func, ticklist, RESULT_TO_EVENT
+    return name, event_func, ticklist, result_to_event
 
 def location_matches(name: str, pattern: str | re.Pattern[str]) -> LocationAchievement:
     """
@@ -79,7 +83,7 @@ def location_matches(name: str, pattern: str | re.Pattern[str]) -> LocationAchie
 
     ticklist: list[str] = sorted(event.name for event in fetch_events() if event.is_adult() and compiled_pattern.search(event.name))
 
-    return name, event_name, ticklist, RESULT_TO_DATE
+    return name, event_name, ticklist, result_to_date
 
 ALPHABET: list[str] = list(string.ascii_uppercase.replace("X", ""))
 
@@ -190,10 +194,10 @@ def location_achievements() -> tuple[LocationAchievement, ...]:
     """
 
     return (
-        ("Alphabet", event_first_letter, ALPHABET, RESULT_TO_EVENT),
-        ("LonDone", event_name, LON_DONE, RESULT_TO_DATE),
-        ("LonDone+", event_name, LON_DONE_PLUS, RESULT_TO_DATE),
-        ("LonDone++", event_name, LON_DONE_PLUS_PLUS, RESULT_TO_DATE),
+        ("Alphabet", event_first_letter, ALPHABET, result_to_event),
+        ("LonDone", event_name, LON_DONE, result_to_date),
+        ("LonDone+", event_name, LON_DONE_PLUS, result_to_date),
+        ("LonDone++", event_name, LON_DONE_PLUS_PLUS, result_to_date),
         location_matches("All Saints", r"\bSt\b"),
         location_matches("Bay Watch", r"\bBay\b"),
         location_contains("Compass Club", ["North", "South", "East", "West"]),
@@ -223,8 +227,8 @@ def _calc_achievements() -> tuple[tuple[str, Callable[[Runner], dict[Any, Runner
     return (
         *((name, each_location(event_func), ticklist, format_result) for name, event_func, ticklist, format_result in location_achievements()),
         ("Calendar Bingo", each_result(lambda result: result.date.strftime("%m-%d")), ALL_DAYS_OF_YEAR, lambda result: f"{result.date.year} {result.location}"),
-        ("Periodic Table", periodic_table_achieved, list(ELEMENTS), RESULT_TO_EVENT),
-        ("Stopwatch Bingo", each_result(lambda result: f"{result.time.timedelta.seconds % 60:02}"), [f"{n:02}" for n in range(60)], RESULT_TO_EVENT),
+        ("Periodic Table", periodic_table_achieved, list(ELEMENTS), result_to_event),
+        ("Stopwatch Bingo", each_result(lambda result: f"{result.time.timedelta.seconds % 60:02}"), [f"{n:02}" for n in range(60)], result_to_event),
     )
 
 def runner_to_achievement_progress(runner: Runner, runner_func: Callable[[Runner], dict[Any, RunnerResult]], ticklist: list[Any], format_result: Callable[[RunnerResult], str]) -> str:

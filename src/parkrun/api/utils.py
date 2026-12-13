@@ -4,7 +4,10 @@ from collections import Counter
 from typing import Any
 
 
-def maximals(*args, key=None) -> list:
+def _identity(x):
+    return x
+
+def maximals(*args, key=_identity) -> list:
     """
     Analagous to the max(*args, key=None) function but returns a list of all
     elements of the given iterable that have the maximum value according to key.
@@ -20,9 +23,6 @@ def maximals(*args, key=None) -> list:
     except StopIteration:
         return []
 
-    if key is None:
-        key = lambda x: x
-
     max_key = key(first)
     values = [first]
     for value in it:
@@ -35,7 +35,7 @@ def maximals(*args, key=None) -> list:
 
     return values
 
-def minimals(*args, key=None) -> list:
+def minimals(*args, key=_identity) -> list:
     """
     Analagous to the min(*args, key=None) function but returns a list of all
     elements of the given iterable that have the minimum value according to key.
@@ -50,9 +50,6 @@ def minimals(*args, key=None) -> list:
         first = next(it)
     except StopIteration:
         return []
-
-    if key is None:
-        key = lambda x: x
 
     min_key = key(first)
     values = [first]

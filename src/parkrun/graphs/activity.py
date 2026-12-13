@@ -89,7 +89,7 @@ def activity_graph(
 
     # Plot the data with legend labelled with the runner's identity string
     plt.clf()
-    for runner, counts in zip(runners, runner_counts):
+    for runner, counts in zip(runners, runner_counts, strict=True):
         plt.plot(months, counts, marker="o", label=runner.format_identity())
     plt.plot(months, max_parkruns, marker="x", label="Max Possible")
 

@@ -88,7 +88,7 @@ def pb_progress(runner_ids: list[int], start_date: datetime.date, end_date: date
     # Add a final row of how many weeks and runs their all time PB was ago
     table.add_row(["PB was"] + [
         f"{weeks} week{s(weeks)} and {num_runs} parkrun{s(num_runs)} ago"
-        for weeks, num_runs in zip(weeks_ago, num_runs_ago)
+        for weeks, num_runs in zip(weeks_ago, num_runs_ago, strict=True)
     ])
 
     print(table.draw())
