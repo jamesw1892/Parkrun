@@ -4,21 +4,23 @@ parkrunner.
 """
 
 import datetime
+import re
+import string
 from collections.abc import Callable
 from functools import cache
+from typing import Any
+
+import unidecode
+from texttable import Texttable
+
 from parkrun import get_table_max_width
-from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.scraper import fetch_events
+from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.utils import date_description
-from parkrun.tables.achievements.periodic_table import ELEMENTS, periodic_table_achieved
 from parkrun.models.event import Event
 from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
-import re
-import string
-from texttable import Texttable
-from typing import Any
-import unidecode
+from parkrun.tables.achievements.periodic_table import ELEMENTS, periodic_table_achieved
 
 RESULT_TO_EVENT: Callable[[RunnerResult], str] = lambda result: result.format_for_event()
 RESULT_TO_DATE : Callable[[RunnerResult], str] = lambda result: f"{result.date}"

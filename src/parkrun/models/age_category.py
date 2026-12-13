@@ -5,7 +5,6 @@ the second character is either M (male), or W (female); then there's the ages
 bounding this age category separated with a dash.
 """
 
-from enum import Enum
 
 # TODO: Properly handle age categories
 # class Gender(Enum):
@@ -39,7 +38,7 @@ class AgeCategory:
                 assert len(splat) == 2
                 self.min_age: int = int(splat[0])
                 self.max_age: int = int(splat[1])
-        except:
+        except (ValueError, AssertionError):
             self.min_age: int = MIN_AGE
             self.max_age: int = MAX_AGE
 

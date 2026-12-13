@@ -3,6 +3,7 @@ from typing import Any
 
 from parkrun.models.country import Country
 
+
 class CountryCollection:
     def __init__(self, countries: dict[str, dict[str, Any]]):
         self.countries_by_id: dict[int, Country] = dict()

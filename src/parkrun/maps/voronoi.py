@@ -1,7 +1,9 @@
 from __future__ import annotations
-from collections.abc import Callable
+
 import logging
 import math
+from collections.abc import Callable
+
 import folium
 import numpy as np
 from scipy.spatial import SphericalVoronoi

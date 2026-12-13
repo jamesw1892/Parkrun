@@ -1,7 +1,5 @@
 from collections.abc import Callable, Iterable, Sequence
-from typing import Any, Literal
-
-from typing_extensions import Self
+from typing import Any, Literal, Self
 
 _Align = Literal["l", "c", "r"]
 _VAlign = Literal["t", "m", "b"]

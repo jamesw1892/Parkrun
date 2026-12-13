@@ -1,12 +1,15 @@
-from parkrun.models.runner import Runner
-from parkrun.models.runner_result import RunnerResult
+import datetime
+from collections.abc import Callable
+
+import matplotlib.pyplot as plt
+from matplotlib.dates import AutoDateFormatter, AutoDateLocator
+from matplotlib.ticker import AutoLocator, Formatter
+
 from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.utils import date_description
-from collections.abc import Callable
-import datetime
-import matplotlib.pyplot as plt
-from matplotlib.ticker import AutoLocator, Formatter
-from matplotlib.dates import AutoDateFormatter, AutoDateLocator
+from parkrun.models.runner import Runner
+from parkrun.models.runner_result import RunnerResult
+
 
 def show_graph(title: str) -> None:
     """

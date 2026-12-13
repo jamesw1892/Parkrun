@@ -1,7 +1,7 @@
-from collections.abc import Callable, Iterable
 import html
+from collections.abc import Callable, Iterable
+
 import folium
-from typing import Optional
 
 from parkrun.maps.browser import show_in_browser
 from parkrun.maps.voronoi import voronoi_layer
@@ -14,7 +14,7 @@ def map_events(
     colour: Callable[[Event], str] = lambda event: "blue",
     popup_html: Callable[[Event], str] = lambda event: html.escape(event.name),
     voronoi: bool = False,
-    legend: Optional[dict[str, str]] = None,
+    legend: dict[str, str] | None = None,
 ) -> None:
     """
     Display a map of the given events in the browser, each as a dot coloured by

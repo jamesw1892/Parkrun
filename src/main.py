@@ -1,6 +1,8 @@
 import datetime
-from dotenv import load_dotenv
 import os
+
+from dotenv import load_dotenv
+
 from parkrun.api.parkrun_exception import ParkrunException
 
 load_dotenv()
@@ -18,8 +20,8 @@ def get_parkrunner_id(env_name: str) -> int:
 
     try:
         return int(env_value)
-    except:
-        raise ParkrunException(f"Value of environment variable '{env_name}' must be an integer, not '{env_value}'")
+    except ValueError:
+        raise ParkrunException(f"Value of environment variable '{env_name}' must be an integer, not '{env_value}'") from None
 
 try:
 
@@ -38,13 +40,19 @@ try:
 
     #activity_graph(runner_ids, start_date, end_date)
     #age_grade_graph(runner_ids, start_date, end_date)
-    #time_graph(runner_ids, start_date, end_date)
+    time_graph(runner_ids, start_date, end_date)
 
     # Stats
     from parkrun.tables.achievements import achievements
     from parkrun.tables.common_run_comparison import common_run_comparison
     from parkrun.tables.latest_update import latest_update
-    from parkrun.tables.most_common import most_common_year, most_common_location, most_common_location_initial, most_common_month, most_common_time_seconds
+    from parkrun.tables.most_common import (
+        most_common_location,
+        most_common_location_initial,
+        most_common_month,
+        most_common_time_seconds,
+        most_common_year,
+    )
     from parkrun.tables.pb_progress import pb_progress
     from parkrun.tables.runner_stats import runner_stats
 

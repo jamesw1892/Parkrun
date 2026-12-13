@@ -4,6 +4,7 @@ from typing import Any
 from parkrun.models.country_collection import CountryCollection
 from parkrun.models.event import Event
 
+
 class EventCollection:
     def __init__(self, events: dict[str, dict[str, Any]]):
         self._countries = CountryCollection(events)

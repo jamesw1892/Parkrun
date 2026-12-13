@@ -1,10 +1,12 @@
 import math
-from texttable import Texttable
+from collections.abc import Sequence
 from types import TracebackType
-from typing import Any, Optional, Sequence, TextIO, Union
+from typing import Any, TextIO
+
+from texttable import Texttable
 
 # A fixed width as an int or a percentage of the remaining width like "50%"
-Width = Union[int, str]
+Width = int | str
 
 class TablePrinter:
     """
@@ -30,9 +32,9 @@ class TablePrinter:
     def __init__(
         self,
         columns: Sequence[tuple[str, Width]],
-        max_width: Optional[int],
+        max_width: int | None,
         incremental: bool = True,
-        file: Optional[TextIO] = None,
+        file: TextIO | None = None,
     ) -> None:
         """
         Each column is a pair of its header and its width, which is either a
@@ -50,7 +52,7 @@ class TablePrinter:
         """
 
         self._incremental: bool = incremental
-        self._file: Optional[TextIO] = file
+        self._file: TextIO | None = file
         self._rows: list[Sequence[Any]] = []
         self._has_printed_row: bool = False
         self._finished: bool = False
@@ -83,14 +85,14 @@ class TablePrinter:
     def __enter__(self) -> "TablePrinter":
         return self
 
-    def __exit__(self, exc_type: Optional[type[BaseException]], exc: Optional[BaseException], tb: Optional[TracebackType]) -> None:
+    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 
         # Don't print anything more if something went wrong
         if exc_type is None:
             self.finish()
 
     @staticmethod
-    def calc_col_widths(widths: Sequence[Width], max_width: Optional[int]) -> list[int]:
+    def calc_col_widths(widths: Sequence[Width], max_width: int | None) -> list[int]:
         """
         Return column widths such that the whole table is max_width characters
         wide, including padding and vertical lines. Each column in widths that

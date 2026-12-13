@@ -1,6 +1,6 @@
-from collections.abc import Iterable
 import datetime
 import html
+from collections.abc import Iterable
 from itertools import cycle
 
 from matplotlib.colors import TABLEAU_COLORS

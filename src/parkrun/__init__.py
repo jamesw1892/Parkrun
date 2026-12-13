@@ -1,8 +1,9 @@
 import datetime
-from dateutil.relativedelta import relativedelta
-import dotenv
-import os
 import logging
+import os
+
+import dotenv
+from dateutil.relativedelta import relativedelta
 
 dotenv.load_dotenv()
 
@@ -53,7 +54,7 @@ for key, value in os.environ.items():
     if key.startswith("PARKRUNNER_"):
         try:
             PARKRUNNERS_ENV_NAME_TO_ID[key[11:].upper()] = int(value)
-        except:
+        except ValueError:
             continue
 
 ALL_PARKRUNNER_IDS: list[int] = list(PARKRUNNERS_ENV_NAME_TO_ID.values())

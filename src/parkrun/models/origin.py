@@ -3,6 +3,7 @@ from typing import NamedTuple
 from parkrun.api.utils import distance_km
 from parkrun.models.event import Event
 
+
 class Origin(NamedTuple):
     """
     A place to measure distances to events from: either an event or just

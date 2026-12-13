@@ -1,14 +1,16 @@
 import datetime
 from collections import Counter, defaultdict
 from functools import cached_property
+
+from parkrun import projected_age_range
+from parkrun.api.cache import most_recent_parkrun, parkrun_before
+from parkrun.api.utils import date_description, maximals, minimals, most_common
+from parkrun.models.age_category import AgeCategory
 from parkrun.models.country import Country
 from parkrun.models.event import Event
-from parkrun.api.cache import most_recent_parkrun, parkrun_before
-from parkrun.models.age_category import AgeCategory
 from parkrun.models.runner_result import RunnerResult
 from parkrun.models.time import Time
-from parkrun.api.utils import minimals, maximals, most_common, date_description
-from parkrun import projected_age_range
+
 
 class Runner:
     def __init__(

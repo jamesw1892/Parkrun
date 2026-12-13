@@ -1,43 +1,60 @@
-from parameterized import parameterized
-import unittest
 import datetime
-from parkrun.models.age_category import AgeCategory
-from parkrun.models.runner import Runner
-from parkrun.models.runner_result import RunnerResult
-from parkrun.models.event import Event
-from parkrun.models.position import Position
-from parkrun.models.time import Time
-from parkrun.models.age_grade import AgeGrade
-from parkrun.models.country import Country
-from parkrun.models.country_collection import CountryCollection
-from parkrun.models.pb import PB
-from parkrun.api.cache import max_parkruns_in_year, most_recent_parkrun, HR_RESULT_START, HR_RESULT_END
-from parkrun.graphs.activity import _get_num_months
-from parkrun.maps.latest_update_map import latest_update_map
-from parkrun.maps.londone_map import londone_map
-from parkrun.maps.voronoi import voronoi_cells, voronoi_layer
-from parkrun import _env_strtobool, projected_age_range
-from parkrun.tables.table_printer import TablePrinter
-from parkrun.tables.runner_stats import format_events, age_category_at, num_finishers_at
-from parkrun.models.event_result import EventResult
-from parkrun.models.event_runner_result import EventRunnerResult
-from parkrun.api.parkrun_exception import ParkrunException
-from parkrun.tables.achievements.periodic_table import ELEMENTS, normalise, can_spell, elements_by_rarity, best_assignment, periodic_table_achieved, addition, periodic_table_addition
-from parkrun.tables.achievements import location_achievements
-from parkrun.tables.achievements.next_event import format_periodic_table_moves, new_event_distances, next_event, parse_origin, resolve_origin
-from parkrun.maps.next_event_map import next_event_map
-from parkrun.models.origin import Origin
-from parkrun.api.utils import distance_km
-from contextlib import redirect_stdout
 import html
 import io
 import os
 import random
-from unittest.mock import patch
-from matplotlib.path import Path
-import numpy as np
-from texttable import Texttable
+import unittest
+from contextlib import redirect_stdout
 from typing import Any
+from unittest.mock import patch
+
+import numpy as np
+from matplotlib.path import Path
+from parameterized import parameterized
+from texttable import Texttable
+
+from parkrun import _env_strtobool, projected_age_range
+from parkrun.api.cache import HR_RESULT_END, HR_RESULT_START, max_parkruns_in_year, most_recent_parkrun
+from parkrun.api.parkrun_exception import ParkrunException
+from parkrun.api.utils import distance_km
+from parkrun.graphs.activity import _get_num_months
+from parkrun.maps.latest_update_map import latest_update_map
+from parkrun.maps.londone_map import londone_map
+from parkrun.maps.next_event_map import next_event_map
+from parkrun.maps.voronoi import voronoi_cells, voronoi_layer
+from parkrun.models.age_category import AgeCategory
+from parkrun.models.age_grade import AgeGrade
+from parkrun.models.country import Country
+from parkrun.models.country_collection import CountryCollection
+from parkrun.models.event import Event
+from parkrun.models.event_result import EventResult
+from parkrun.models.event_runner_result import EventRunnerResult
+from parkrun.models.origin import Origin
+from parkrun.models.pb import PB
+from parkrun.models.position import Position
+from parkrun.models.runner import Runner
+from parkrun.models.runner_result import RunnerResult
+from parkrun.models.time import Time
+from parkrun.tables.achievements import location_achievements
+from parkrun.tables.achievements.next_event import (
+    format_periodic_table_moves,
+    new_event_distances,
+    next_event,
+    parse_origin,
+    resolve_origin,
+)
+from parkrun.tables.achievements.periodic_table import (
+    ELEMENTS,
+    addition,
+    best_assignment,
+    can_spell,
+    elements_by_rarity,
+    normalise,
+    periodic_table_achieved,
+    periodic_table_addition,
+)
+from parkrun.tables.runner_stats import age_category_at, format_events, num_finishers_at
+from parkrun.tables.table_printer import TablePrinter
 
 DUMMY_COUNTRY: Country = Country(0, "url", [0, 0, 0, 0])
 DUMMY_POSITION: Position = Position("1")

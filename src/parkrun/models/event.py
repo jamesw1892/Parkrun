@@ -1,8 +1,10 @@
 from __future__ import annotations
+
 from typing import Any
 
 from parkrun.models.country import Country
 from parkrun.models.country_collection import CountryCollection
+
 
 class Event:
     def __init__(

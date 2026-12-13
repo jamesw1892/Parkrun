@@ -1,11 +1,14 @@
 from __future__ import annotations
+
 import datetime
+
+from parkrun.models.age_grade import AgeGrade
 from parkrun.models.event import Event
 from parkrun.models.event_collection import EventCollection
-from parkrun.models.position import Position
-from parkrun.models.age_grade import AgeGrade
-from parkrun.models.time import Time
 from parkrun.models.pb import PB
+from parkrun.models.position import Position
+from parkrun.models.time import Time
+
 
 class RunnerResult:
     def __init__(

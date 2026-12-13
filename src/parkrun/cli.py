@@ -4,9 +4,9 @@ parkrunners of choice.
 """
 
 import argparse
-from collections.abc import Callable
 import datetime
 import logging
+from collections.abc import Callable
 
 import parkrun
 from parkrun.graphs.activity import activity_graph
@@ -18,7 +18,14 @@ from parkrun.tables.achievements import achievements
 from parkrun.tables.achievements.next_event import next_event
 from parkrun.tables.common_run_comparison import common_run_comparison
 from parkrun.tables.latest_update import latest_update
-from parkrun.tables.most_common import most_common_location, most_common_location_initial, most_common_month, most_common_time_seconds, most_common_year, most_common_country
+from parkrun.tables.most_common import (
+    most_common_country,
+    most_common_location,
+    most_common_location_initial,
+    most_common_month,
+    most_common_time_seconds,
+    most_common_year,
+)
 from parkrun.tables.pb_progress import pb_progress
 from parkrun.tables.runner_stats import runner_stats
 

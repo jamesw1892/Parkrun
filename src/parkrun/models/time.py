@@ -1,5 +1,7 @@
 from __future__ import annotations
+
 import datetime
+
 
 # TODO: Extend timedelta to inherit all its operations?
 class Time:

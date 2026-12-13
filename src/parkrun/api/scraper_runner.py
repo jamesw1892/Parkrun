@@ -1,11 +1,14 @@
+import datetime
+from functools import cache
+
+from bs4 import BeautifulSoup, Tag
+
 from parkrun.api.scraper import fetch, fetch_events
 from parkrun.models.age_category import AgeCategory
 from parkrun.models.event_collection import EventCollection
 from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
-from bs4 import BeautifulSoup, Tag
-from functools import cache
-import datetime
+
 
 @cache
 def fetch_runner_results(
@@ -37,7 +40,7 @@ def fetch_runner_results(
     # Extract most recent age category
     try:
         most_recent_age_category = AgeCategory(h2s[0].findNext('p').contents[-1].split()[-1])
-    except:
+    except Exception:
         most_recent_age_category = None
 
     # Ignore other tables as can be worked out from main table

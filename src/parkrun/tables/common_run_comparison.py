@@ -4,13 +4,16 @@ parkrunners did together.
 """
 
 import datetime
-from parkrun.models.runner import Runner
+from collections.abc import Iterable
+from functools import reduce
+
+from texttable import Texttable
+
 from parkrun import get_table_max_width
 from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.utils import date_description
-from functools import reduce
-from texttable import Texttable
-from typing import Iterable
+from parkrun.models.runner import Runner
+
 
 def common_run_comparison(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
     """

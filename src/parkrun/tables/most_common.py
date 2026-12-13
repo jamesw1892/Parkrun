@@ -4,25 +4,28 @@ thing occurred, side-by-side for each given parkrunner.
 """
 
 import datetime
-from typing import Any, Optional
-from parkrun.models.runner import Runner
-from parkrun.models.runner_result import RunnerResult
+from collections import Counter
+from collections.abc import Callable
+from itertools import zip_longest
+from typing import Any
+
+from texttable import Texttable
+
 from parkrun import get_table_max_width
 from parkrun.api.cache import max_parkruns_in_year
 from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.utils import date_description
-from collections.abc import Callable
-from collections import Counter
-from texttable import Texttable
-from itertools import zip_longest
+from parkrun.models.runner import Runner
+from parkrun.models.runner_result import RunnerResult
+
 
 def most_common_things_runner(
     runner_ids: list[int],
     runner_to_counter: Callable[[Runner], Counter[Any]],
     start_date: datetime.date,
     end_date: datetime.date,
-    format_thing: Optional[Callable[[Any, int], str]] = None,
-    sort_key: Optional[Callable[[Any, int], float]] = None,
+    format_thing: Callable[[Any, int], str] | None = None,
+    sort_key: Callable[[Any, int], float] | None = None,
 ) -> None:
     """
     Print a table with a column for each parkrunner where the column is the

@@ -1,7 +1,8 @@
-from parkrun.models.age_grade import AgeGrade
 from parkrun.models.age_category import AgeCategory
+from parkrun.models.age_grade import AgeGrade
 from parkrun.models.position import Position
 from parkrun.models.time import Time
+
 
 class EventRunnerResult:
     def __init__(

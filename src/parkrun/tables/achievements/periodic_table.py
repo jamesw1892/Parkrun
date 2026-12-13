@@ -3,12 +3,12 @@ The Periodic Table achievement: assign each chemical element symbol a different
 location that can spell it, getting as many elements as possible.
 """
 
-from collections import deque
-from collections.abc import Callable
-from functools import cache
 import logging
+from collections import deque
+from collections.abc import Callable, Sequence
+from functools import cache
+
 import unidecode
-from typing import Optional, Sequence
 
 from parkrun.api.scraper import fetch_events
 from parkrun.models.runner import Runner
@@ -78,8 +78,8 @@ def elements_by_rarity() -> list[str]:
 def best_assignment(
     elements: Sequence[str],
     location_names: Sequence[str],
-    assignment: Optional[dict[str, str]] = None,
-    candidates: Optional[dict[str, list[str]]] = None,
+    assignment: dict[str, str] | None = None,
+    candidates: dict[str, list[str]] | None = None,
 ) -> dict[str, str]:
     """
     Return an assignment of elements to locations with as many elements
@@ -194,7 +194,7 @@ def addition(
     elements: Sequence[str],
     assignment: dict[str, str],
     new_location_name: str,
-    candidates: Optional[dict[str, list[str]]] = None,
+    candidates: dict[str, list[str]] | None = None,
 ) -> tuple[str, list[tuple[str, str]]] | None:
     """
     Given the best assignment of elements to locations (from best_assignment),

@@ -1,6 +1,8 @@
 import datetime
+
 from parkrun.models.event import Event
 from parkrun.models.event_runner_result import EventRunnerResult
+
 
 class EventResult:
     def __init__(

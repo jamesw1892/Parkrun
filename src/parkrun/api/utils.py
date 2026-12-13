@@ -3,6 +3,7 @@ import math
 from collections import Counter
 from typing import Any
 
+
 def maximals(*args, key=None) -> list:
     """
     Analagous to the max(*args, key=None) function but returns a list of all

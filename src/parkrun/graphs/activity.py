@@ -1,15 +1,18 @@
+import datetime
+from collections import Counter
+
+import matplotlib.pyplot as plt
+from dateutil.relativedelta import relativedelta
+from matplotlib.ticker import MaxNLocator
+from texttable import Texttable
+
 from parkrun import get_table_max_width
 from parkrun.api.cache import parkrun_before
 from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.utils import date_description
 from parkrun.graphs.utils import show_graph
 from parkrun.models.runner import Runner
-from collections import Counter
-import datetime
-from dateutil.relativedelta import relativedelta
-import matplotlib.pyplot as plt
-from matplotlib.ticker import MaxNLocator
-from texttable import Texttable
+
 
 def _get_num_months(start_date: datetime.date, end_date: datetime.date) -> int:
     """Return the number of months between the given dates including both ends"""

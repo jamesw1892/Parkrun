@@ -1,6 +1,9 @@
-from parkrun.graphs.utils import results_graph
 import datetime
+
 from matplotlib.ticker import FuncFormatter
+
+from parkrun.graphs.utils import results_graph
+
 
 def _format_time(seconds, _):
     """Convert seconds to MM:SS format for y-axis labels"""

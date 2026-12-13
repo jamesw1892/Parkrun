@@ -1,6 +1,9 @@
-from parkrun.graphs.utils import results_graph
 import datetime
+
 from matplotlib.ticker import PercentFormatter
+
+from parkrun.graphs.utils import results_graph
+
 
 def age_grade_graph(
         runner_ids: list[int],

@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 import pycountry
 
 tld_to_name: dict[str, str] = {country.alpha_2.upper(): country.name for country in pycountry.countries}

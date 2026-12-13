@@ -1,10 +1,11 @@
 import datetime
 import logging
-from pathlib import Path
 import pickle
+from pathlib import Path
+
 from platformdirs import user_cache_dir
-from parkrun import get_cache_force_valid, get_cache_force_invalid
-from typing import Optional
+
+from parkrun import get_cache_force_invalid, get_cache_force_valid
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +21,7 @@ HR_RESULT_END: int = 13
 
 ENCODING = "utf-8"
 
-def most_recent_parkrun(reference: Optional[datetime.datetime] = None) -> datetime.datetime:
+def most_recent_parkrun(reference: datetime.datetime | None = None) -> datetime.datetime:
     """
     Return the datetime of the most recent parkrun (including Christmas and New
     Years Day). We use the constants HR_RESULT_START and HR_RESULT_END. If the
@@ -90,7 +91,7 @@ def parkrun_before(reference: datetime.date) -> datetime.date:
     reference = datetime.datetime.combine(reference, datetime.time.min)
     return most_recent_parkrun(reference).date()
 
-def max_parkruns_in_year(year: int, start_date: Optional[datetime.date] = None, end_date: Optional[datetime.date] = None) -> int:
+def max_parkruns_in_year(year: int, start_date: datetime.date | None = None, end_date: datetime.date | None = None) -> int:
     """
     Given a year, return the maximum number of parkruns that could have taken
     place in that year, optionally only counting those between `start_date` and

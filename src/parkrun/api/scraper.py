@@ -1,24 +1,26 @@
+import datetime
+import json
+import logging
+import time
+from functools import cache
+
+import requests
+from bs4 import BeautifulSoup, Tag
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
 import parkrun
+from parkrun.api.cache import check_cache_str, write_cache_str
+from parkrun.api.parkrun_exception import ParkrunException
+from parkrun.models.age_category import AgeCategory
+from parkrun.models.age_grade import AgeGrade
 from parkrun.models.country_collection import CountryCollection
+from parkrun.models.event import Event
 from parkrun.models.event_collection import EventCollection
 from parkrun.models.event_result import EventResult
 from parkrun.models.event_runner_result import EventRunnerResult
-from parkrun.models.event import Event
-from parkrun.models.time import Time
 from parkrun.models.position import Position
-from parkrun.models.age_grade import AgeGrade
-from parkrun.models.age_category import AgeCategory
-from parkrun.api.parkrun_exception import ParkrunException
-from parkrun.api.cache import check_cache_str, write_cache_str
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-from bs4 import BeautifulSoup, Tag
-from functools import cache
-import logging
-import json
-import datetime
-import time
+from parkrun.models.time import Time
 
 logger = logging.getLogger(__name__)
 
@@ -110,7 +112,7 @@ def fetch(url: str, type_name: str, file_name: str, is_cache_valid_forever: bool
 
         # If no cache at all then raise exception
         if contents is None:
-            raise ParkrunException(f"Can't connect and no cache for {type_name}/{file_name}", e)
+            raise ParkrunException(f"Can't connect and no cache for {type_name}/{file_name}", e) from e
 
         # If there is an old cache then log a warning but return it
         logger.warning("Failed to connect so using old cache for %s/%s", type_name, file_name)
@@ -213,7 +215,7 @@ def fetch_event_result(
         # Some parkrunners have no age category
         try:
             age_category = AgeCategory(row.get("data-agegroup"))
-        except:
+        except Exception:
             age_category = None
 
         event_runner_results.append(EventRunnerResult(

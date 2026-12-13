@@ -3,13 +3,16 @@ Print a table with information about each time each parkrunner improved their PB
 side-by-side.
 """
 
-from parkrun.models.runner import Runner
-from parkrun.models.time import Time
+import datetime
+
+from texttable import Texttable
+
 from parkrun import get_table_max_width
 from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.utils import date_description
-from texttable import Texttable
-import datetime
+from parkrun.models.runner import Runner
+from parkrun.models.time import Time
+
 
 def s(n: int) -> str:
     """
@@ -55,7 +58,7 @@ def pb_progress(runner_ids: list[int], start_date: datetime.date, end_date: date
 
                 # Calculate the time difference to the previous PB as well as
                 # the number of weeks and runs since
-                diff: str = f"first parkrun"
+                diff: str = "first parkrun"
                 if current_pb_time is not None:
                     time_diff: Time = Time.from_timedelta(current_pb_time.timedelta - result.time.timedelta)
                     weeks: int = (result.date - current_pb_date).days // 7

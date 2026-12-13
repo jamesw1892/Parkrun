@@ -3,10 +3,11 @@ Print a table with a summary of the result of each given parkrunner that did the
 most recent parkrun between the given dates.
 """
 
-from collections import defaultdict
 import datetime
-from parkrun.api.cache import most_recent_parkrun
+from collections import defaultdict
+
 from parkrun import get_table_max_width
+from parkrun.api.cache import most_recent_parkrun
 from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.maps.latest_update_map import latest_update_map
 from parkrun.models.event import Event
@@ -14,6 +15,7 @@ from parkrun.models.position import get_ordinal_suffix
 from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
 from parkrun.tables.table_printer import TablePrinter
+
 
 def latest_update(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date, incremental: bool = True, show_map: bool = True) -> None:
     """

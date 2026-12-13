@@ -3,18 +3,21 @@ Print a table with statistics about each given parkrunner side-by-side.
 """
 
 import datetime
+from collections.abc import Callable, Iterable
+from typing import Any
+
+from texttable import Texttable
+
+from parkrun import get_table_max_width
+from parkrun.api.cache import max_parkruns_in_year
+from parkrun.api.parkrun_exception import ParkrunException
+from parkrun.api.scraper import fetch_event_result
+from parkrun.api.scraper_runner import fetch_runner_results
+from parkrun.api.utils import date_description
 from parkrun.models.event_result import EventResult
 from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
-from parkrun.api.parkrun_exception import ParkrunException
-from parkrun.api.scraper import fetch_event_result
-from typing import Any
-from parkrun import get_table_max_width
-from parkrun.api.scraper_runner import fetch_runner_results
-from parkrun.api.utils import date_description
-from parkrun.api.cache import max_parkruns_in_year
-from collections.abc import Callable, Iterable
-from texttable import Texttable
+
 
 def format_events(results: list[RunnerResult], extra: Callable[[RunnerResult], str | None] = lambda result: None) -> str:
     """

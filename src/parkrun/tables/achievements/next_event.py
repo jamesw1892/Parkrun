@@ -3,11 +3,11 @@ Print a table of the nearest events a parkrunner hasn't done and the
 achievement progress each would make, then show them on a map.
 """
 
-from collections import Counter
-from collections.abc import Callable
 import datetime
 import difflib
 import re
+from collections import Counter
+from collections.abc import Callable
 from typing import Any, NamedTuple
 
 from parkrun import get_achievements, get_next_event_limit, get_origin, get_parts, get_table_max_width
