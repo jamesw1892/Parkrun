@@ -52,7 +52,8 @@ def most_common_things_runner(
     if sort_key is None:
         most_common_things: list[list[tuple[Any, int]]] = [counter.most_common() for counter in counters]
     else:
-        most_common_things = [sorted(counter.items(), key=lambda item: sort_key(item[0], item[1]), reverse=True) for counter in counters]
+        key: Callable[[Any, int], float] = sort_key
+        most_common_things = [sorted(counter.items(), key=lambda item: key(item[0], item[1]), reverse=True) for counter in counters]
 
     table = Texttable(get_table_max_width())
     table.header(["#"] + [runner.format_identity() for runner in runners])

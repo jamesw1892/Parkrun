@@ -51,8 +51,9 @@ def results_graph(
                 dates.append(result.date)
                 values.append(value)
 
-        # Plot the data with legend labelled with the runner's identity string
-        plt.plot(dates, values, marker="o", label=runner.format_identity())
+        # Plot the data with legend labelled with the runner's identity string.
+        # MatPlotLib converts dates at runtime but its stubs don't allow them
+        plt.plot(dates, values, marker="o", label=runner.format_identity())  # pyright: ignore[reportArgumentType]
 
     plt.xlabel("Date")
     xaxis_locator = AutoDateLocator()

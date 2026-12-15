@@ -79,7 +79,7 @@ def cli():
     if len(args.runner) == 0 and args.command not in MAPS_WITHOUT_ENV_DEFAULT:
         runner_ids: list[int] = parkrun.ALL_PARKRUNNER_IDS
     else:
-        runner_ids: list[int] = []
+        runner_ids = []
         for arg in args.runner:
             if isinstance(arg, int):
                 runner_ids.append(arg)

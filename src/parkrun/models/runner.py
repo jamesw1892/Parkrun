@@ -177,7 +177,7 @@ class Runner:
                 current_end = result.date
 
         # Save the streak starting at the last parkrun that the runner ran
-        start: datetime.date = self.results[-1].date
+        start = self.results[-1].date
         if current_streak > longest_streak:
             longest_streak = current_streak
             stretches = [(start, current_end)]
@@ -211,7 +211,7 @@ class Runner:
                 break
             _streak += 1
         else:
-            start: datetime.date = self.results[-1].date
+            start = self.results[-1].date
         return _streak, start, end
 
     @cached_property
@@ -246,7 +246,7 @@ class Runner:
             else:
                 locations.add(result.location.name)
         else:
-            start: datetime.date = self.results[-1].date
+            start = self.results[-1].date
 
         return len(locations), start, end
 
@@ -292,7 +292,7 @@ class Runner:
             locations_done_so_far.add(result.location.id_)
 
         if start is not None:
-            end: datetime.date = self.results[0].date
+            end = self.results[0].date
             if current_streak > longest_streak:
                 longest_streak = current_streak
                 stretches = [(start, end)]
@@ -346,8 +346,8 @@ class Runner:
             current_locations.add(result.location.id_)
 
         # Save the streak starting at the last parkrun that the runner ran
-        start: datetime.date = self.results[-1].date
-        end: datetime.date = self.results[streak_end_index].date
+        start = self.results[-1].date
+        end = self.results[streak_end_index].date
         if len(current_locations) > longest_streak:
             longest_streak = len(current_locations)
             stretches = [(start, end)]

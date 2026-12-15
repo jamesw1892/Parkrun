@@ -33,18 +33,20 @@ def fetch_runner_results(
     soup = BeautifulSoup(html, 'html.parser')
 
     # Extract name
-    h2s: list[Tag] = soup.findAll('h2')
+    h2s: list[Tag] = soup.find_all('h2')
     assert len(h2s) == 1, f"Unexpectedly found not 1 h2 tag in the runner results page of '{number}'"
-    name: str = h2s[0].contents[0].strip()
+    name: str = str(h2s[0].contents[0]).strip()
 
     # Extract most recent age category
     try:
-        most_recent_age_category = AgeCategory(h2s[0].findNext('p').contents[-1].split()[-1])
+        age_p = h2s[0].find_next('p')
+        assert age_p is not None
+        most_recent_age_category = AgeCategory(str(age_p.contents[-1]).split()[-1])
     except Exception:
         most_recent_age_category = None
 
     # Ignore other tables as can be worked out from main table
-    results_tables: list[Tag] = soup.findAll('table', {'id': 'results'})
+    results_tables: list[Tag] = soup.find_all('table', id='results')
     assert len(results_tables) == 3, f"Unexpectedly found not 3 tables with id 'results' in the runner results page of '{number}'"
     all_results_table: Tag = results_tables[2]
 
@@ -57,6 +59,6 @@ def fetch_runner_results(
 
     all_events: EventCollection = fetch_events()
     runner_results: list[RunnerResult] = [RunnerResult.from_table(result, all_events) for result in results]
-    runner_results: list[RunnerResult] = list(filter(lambda result: start_date <= result.date <= end_date, runner_results))
+    runner_results = list(filter(lambda result: start_date <= result.date <= end_date, runner_results))
 
     return Runner(number, name, most_recent_age_category, runner_results, start_date, end_date)

@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "parkrun"
 version = "0.1.0"
 description = "Calculate and graph interesting stats about parkrun results"
+readme = "README.md"
 requires-python = ">=3.11"
 authors = [
     { name = "jamesw1892" }
@@ -33,6 +34,7 @@ prcli = "parkrun.cli:cli"
 
 [project.optional-dependencies]
 test = [
+    "basedpyright",
     "parameterized",
     "ruff",
 ]
@@ -59,3 +61,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # Scratch script that imports functions to call by uncommenting them
 "src/main.py" = ["F401"]
+
+[tool.basedpyright]
+include = ["src"]
+typeCheckingMode = "standard"

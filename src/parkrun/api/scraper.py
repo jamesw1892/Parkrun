@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 # Taken from https://github.com/BadgerHobbs/Parkrun-API-Python
 session = requests.Session()
-session.headers = {
+session.headers.update({
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:93.0) Gecko/20100101 Firefox/93.0",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.5",
@@ -38,7 +38,7 @@ session.headers = {
     "Sec-Fetch-Mode": "navigate",
     "Sec-Fetch-Site": "none",
     "Sec-Fetch-User": "?1"
-}
+})
 
 # Retry once (immediately) upon a network error before the response headers
 # arrive or a status code that might not happen again, unlike e.g. 405.
@@ -107,7 +107,7 @@ def fetch(url: str, type_name: str, file_name: str, is_cache_valid_forever: bool
     ) as e:
         original_cache_force_valid: bool = parkrun._CACHE_FORCE_VALID
         parkrun._CACHE_FORCE_VALID = True
-        contents: str | None = check_cache_str(type_name, file_name, is_cache_valid_forever)
+        contents = check_cache_str(type_name, file_name, is_cache_valid_forever)
         parkrun._CACHE_FORCE_VALID = original_cache_force_valid
 
         # If no cache at all then raise exception
@@ -122,6 +122,26 @@ def fetch(url: str, type_name: str, file_name: str, is_cache_valid_forever: bool
     write_cache_str(type_name, file_name, response.text)
 
     return response.text
+
+def find_tag(tag: Tag, name: str, class_: str | None = None) -> Tag:
+    """
+    Return the first tag inside the given one with the given name and, if
+    given, class, asserting that there is one.
+    """
+
+    found: Tag | None = tag.find(name) if class_ is None else tag.find(name, class_=class_)
+    assert found is not None, f"Unexpectedly found no '{name}' tag with class '{class_}'"
+    return found
+
+def get_attr(tag: Tag, attr: str) -> str:
+    """
+    Return the value of the given attribute of the given tag, or empty string if
+    it doesn't have it.
+    """
+
+    value = tag.get(attr, "")
+    assert isinstance(value, str), f"Unexpectedly found multiple values for attribute '{attr}'"
+    return value
 
 @cache
 def _fetch_events_json() -> dict:
@@ -178,17 +198,17 @@ def fetch_event_result(
     # Parse the HTML response
     soup = BeautifulSoup(html, "html.parser")
 
-    info_h3: Tag = soup.find("div", {"class": "Results-header"}).find("h3")
+    info_h3: Tag = find_tag(find_tag(soup, "div", "Results-header"), "h3")
 
     if info_h3.text.strip().upper().endswith("CANCELLED"):
         raise ParkrunException("Cancelled")
 
     # Extract date
-    date_text: str = info_h3.find("span", {"class": "format-date"}).text.strip()
+    date_text: str = find_tag(info_h3, "span", "format-date").text.strip()
     try:
         date: datetime.date = datetime.datetime.strptime(date_text, "%Y-%m-%d").date()
     except ValueError: # TODO: What if US format?
-        date: datetime.date = datetime.datetime.strptime(date_text, "%d/%m/%Y").date()
+        date = datetime.datetime.strptime(date_text, "%d/%m/%Y").date()
 
     # Extract run number
     event_number: int = int(info_h3.find_all("span")[2].text.strip().removeprefix("#"))
@@ -206,29 +226,29 @@ def fetch_event_result(
         # If this position hasn't been claimed then the position shows up, but
         # nothing else and the ID is 2214 for some reason. In this case, we
         # could add a special EventRunnerResult but instead we just skip it
-        if int(row.get("data-runs")) == 0:
+        if int(get_attr(row, "data-runs")) == 0:
             continue
 
         cols: list[Tag] = row.find_all("td")
-        parkrunner_col: Tag = cols[1].find("div", {"class", "compact"})
+        parkrunner_col: Tag = find_tag(cols[1], "div", "compact")
 
         # Some parkrunners have no age category
         try:
-            age_category = AgeCategory(row.get("data-agegroup"))
+            age_category = AgeCategory(get_attr(row, "data-agegroup"))
         except Exception:
             age_category = None
 
         event_runner_results.append(EventRunnerResult(
-            position=Position(row.get("data-position")),
-            name=row.get("data-name"),
-            id_=int(parkrunner_col.find("a")["href"].split("/")[-1]),
-            gender=row.get("data-gender"),
+            position=Position(get_attr(row, "data-position")),
+            name=get_attr(row, "data-name"),
+            id_=int(get_attr(find_tag(parkrunner_col, "a"), "href").split("/")[-1]),
+            gender=get_attr(row, "data-gender"),
             age_category=age_category,
-            age_grade=AgeGrade(row.get("data-agegrade")),
-            club=row.get("data-club"),
-            groups=row.get("data-groups"),
-            achievement=row.get("data-achievement"),
-            time=Time.from_string(cols[5].find("div", {"class", "compact"}).text.strip()),
+            age_grade=AgeGrade(get_attr(row, "data-agegrade")),
+            club=get_attr(row, "data-club"),
+            groups=get_attr(row, "data-groups"),
+            achievement=get_attr(row, "data-achievement"),
+            time=Time.from_string(find_tag(cols[5], "div", "compact").text.strip()),
         ))
 
     # TODO: Volunteers table

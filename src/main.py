@@ -16,7 +16,7 @@ def get_parkrunner_id(env_name: str) -> int:
     if env_name not in os.environ:
         raise ParkrunException(f"'{env_name}' not found in .env file")
 
-    env_value: str = os.getenv(env_name)
+    env_value: str = os.environ[env_name]
 
     try:
         return int(env_value)

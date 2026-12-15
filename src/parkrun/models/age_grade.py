@@ -11,7 +11,7 @@ class AgeGrade:
             self.value: float = 0.0
             return
 
-        self.value: float = float(string.removesuffix("%")) / 100
+        self.value = float(string.removesuffix("%")) / 100
 
     def __str__(self) -> str:
         return self.string

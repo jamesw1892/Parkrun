@@ -62,7 +62,7 @@ def latest_update(runner_ids: list[int], start_date: datetime.date, end_date: da
 
             event_runners[result.location].append(runner)
 
-            results_at_location: list[RunnerResult] = list(filter(lambda r: r.location == result.location, runner.results))
+            results_at_location: list[RunnerResult] = [r for r in runner.results if r.location == result.location]
             times_at_location: int = len(results_at_location)
 
             # Results are in descending order of date so the latest result is

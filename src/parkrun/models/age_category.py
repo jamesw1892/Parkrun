@@ -36,11 +36,11 @@ class AgeCategory:
                 self.max_age: int = int(splat[0])
             else:
                 assert len(splat) == 2
-                self.min_age: int = int(splat[0])
-                self.max_age: int = int(splat[1])
+                self.min_age = int(splat[0])
+                self.max_age = int(splat[1])
         except (ValueError, AssertionError):
-            self.min_age: int = MIN_AGE
-            self.max_age: int = MAX_AGE
+            self.min_age = MIN_AGE
+            self.max_age = MAX_AGE
 
         # # Lack of information
         # if string == "":

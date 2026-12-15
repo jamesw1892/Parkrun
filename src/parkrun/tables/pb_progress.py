@@ -11,6 +11,7 @@ from parkrun import get_table_max_width
 from parkrun.api.scraper_runner import fetch_runner_results
 from parkrun.api.utils import date_description
 from parkrun.models.runner import Runner
+from parkrun.models.runner_result import RunnerResult
 from parkrun.models.time import Time
 
 
@@ -43,15 +44,14 @@ def pb_progress(runner_ids: list[int], start_date: datetime.date, end_date: date
     num_runs_ago: list[int] = []
 
     for runner_index, runner in enumerate(runners):
-        current_pb_time: Time = None
-        current_pb_date: datetime.date = None
+        current_pb: RunnerResult | None = None
         num_runs: int = 0
 
         # Go through the results from first to last
         for result in runner.results[::-1]:
 
             num_runs += 1
-            if current_pb_time is None or result.time.timedelta < current_pb_time.timedelta:
+            if current_pb is None or result.time.timedelta < current_pb.time.timedelta:
 
                 if result.date not in dates_and_times:
                     dates_and_times[result.date] = ["" for _ in range(num_runners)]
@@ -59,20 +59,19 @@ def pb_progress(runner_ids: list[int], start_date: datetime.date, end_date: date
                 # Calculate the time difference to the previous PB as well as
                 # the number of weeks and runs since
                 diff: str = "first parkrun"
-                if current_pb_time is not None:
-                    time_diff: Time = Time.from_timedelta(current_pb_time.timedelta - result.time.timedelta)
-                    weeks: int = (result.date - current_pb_date).days // 7
-                    diff: str = f"-{time_diff} after {weeks} week{s(weeks)} and {num_runs} parkrun{s(num_runs)}"
+                if current_pb is not None:
+                    time_diff: Time = Time.from_timedelta(current_pb.time.timedelta - result.time.timedelta)
+                    weeks: int = (result.date - current_pb.date).days // 7
+                    diff = f"-{time_diff} after {weeks} week{s(weeks)} and {num_runs} parkrun{s(num_runs)}"
 
                 # Display the time and location of the PB plus the difference
                 # to the previous PB
                 dates_and_times[result.date][runner_index] = f"{result.time} at {result.location} ({diff})"
 
-                current_pb_time = result.time
-                current_pb_date = result.date
+                current_pb = result
                 num_runs = 0
 
-        weeks_ago.append((today - current_pb_date).days // 7 if current_pb_date is not None else 0)
+        weeks_ago.append((today - current_pb.date).days // 7 if current_pb is not None else 0)
         num_runs_ago.append(num_runs)
 
     print(f"PB progress {date_description(start_date, end_date)}")
