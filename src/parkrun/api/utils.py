@@ -2,16 +2,13 @@ import datetime
 import math
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator
-from typing import Protocol, Self, TypeVar
+from typing import Protocol, Self
 
 
 class _Comparable(Protocol):
     def __lt__(self, other: Self, /) -> bool: ...
 
-T = TypeVar("T")
-K = TypeVar("K", bound=_Comparable)
-
-def maximals(iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
+def maximals[T, K: _Comparable](iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
     """
     Analagous to the max(iterable, key) function but returns a list of all
     elements of the given iterable that have the maximum value according to key.
@@ -35,7 +32,7 @@ def maximals(iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
 
     return values
 
-def minimals(iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
+def minimals[T, K: _Comparable](iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
     """
     Analagous to the min(iterable, key) function but returns a list of all
     elements of the given iterable that have the minimum value according to key.
@@ -59,7 +56,7 @@ def minimals(iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
 
     return values
 
-def most_common(counter: Counter[T]) -> tuple[list[T], int]:
+def most_common[T](counter: Counter[T]) -> tuple[list[T], int]:
     """
     Given a counter, return the maximum number of any one thing and the list of
     all of those things with the maximum value.
