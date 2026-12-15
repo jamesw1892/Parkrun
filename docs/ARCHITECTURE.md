@@ -17,7 +17,7 @@ Everything lives under `src/parkrun/`:
 
 Logging goes to stderr and is filtered to the `parkrun` package and `__main__` loggers, so use `logging.getLogger(__name__)`.
 
-## Tests
+## Tests and checks
 
 `src/tests.py` uses `unittest` with `parameterized`. Tests build model objects directly and never hit the network.
 
@@ -26,7 +26,16 @@ python src/tests.py                          # all tests
 cd src && python -m unittest tests.TestStreaks  # one class (or tests.TestStreaks.<method>)
 ```
 
-Install the test dependency with `pip install -e '.[test]'`.
+Lint with ruff and type check with basedpyright, both configured in `pyproject.toml`. Run them along with the tests after every change and before committing; all three should pass with no errors. Neither runs any code, so they are safe to run at any time.
+
+```bash
+ruff check        # lint (add --fix to apply safe automatic fixes)
+basedpyright      # type check
+```
+
+basedpyright resolves imports using the active Python interpreter, so activate the virtual environment first (or pass `--pythonpath <venv>/bin/python`), otherwise it reports installed packages such as `folium` as missing.
+
+Install the test and check dependencies with `pip install -e '.[test]'`.
 
 ## Files
 
