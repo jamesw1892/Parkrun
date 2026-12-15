@@ -7,8 +7,9 @@ import io
 import os
 import random
 import unittest
+from collections.abc import Callable
 from contextlib import redirect_stdout
-from typing import Any, cast
+from typing import Any, cast, override
 from unittest.mock import patch
 
 import numpy as np
@@ -76,8 +77,9 @@ def make_event(id_: int = 0, name: str | None = None, lat: float = 0.0, long: fl
     return Event(id_, name, name.lower().replace(" ", "-"), lat, long, country, series)
 
 DUMMY_EVENT: Event = make_event()
+DUMMY_DATE: datetime.date = datetime.date(2026, 4, 11)
 
-def make_result(event: Event = DUMMY_EVENT, date: datetime.date = datetime.date(2026, 4, 11), run_number: int = 0) -> RunnerResult:
+def make_result(event: Event = DUMMY_EVENT, date: datetime.date = DUMMY_DATE, run_number: int = 0) -> RunnerResult:
     """
     Return a RunnerResult with dummy position, time, age grade and PB.
     """
@@ -730,14 +732,15 @@ class TestLatestUpdateMap(unittest.TestCase):
         map_events.assert_not_called()
 
 class TestLonDoneMap(unittest.TestCase):
+    @override
     def setUp(self):
         # One from each list, plus a junior and an unrelated event that should be left off
-        self.lon_done = make_event(1, "Bushy Park")
-        self.lon_done_plus = make_event(2, "Gunpowder")
-        self.lon_done_plus_plus = make_event(3, "Black Park")
-        self.junior = make_event(4, "Grovelands", series=2)
-        self.other = make_event(5, "Not In London")
-        self.events = [self.lon_done, self.lon_done_plus, self.lon_done_plus_plus, self.junior, self.other]
+        self.lon_done: Event = make_event(1, "Bushy Park")
+        self.lon_done_plus: Event = make_event(2, "Gunpowder")
+        self.lon_done_plus_plus: Event = make_event(3, "Black Park")
+        self.junior: Event = make_event(4, "Grovelands", series=2)
+        self.other: Event = make_event(5, "Not In London")
+        self.events: list[Event] = [self.lon_done, self.lon_done_plus, self.lon_done_plus_plus, self.junior, self.other]
 
     def run_map(self, runner_ids: list[int], runner: Runner | None = None) -> Any:
         with (
@@ -778,9 +781,10 @@ class TestLonDoneMap(unittest.TestCase):
         fetch_runner_results.assert_not_called()
 
 class TestRunnerStatsEventInfo(unittest.TestCase):
+    @override
     def setUp(self):
-        self.event_a = make_event(1, "Alpha")
-        self.event_b = make_event(2, "Beta")
+        self.event_a: Event = make_event(1, "Alpha")
+        self.event_b: Event = make_event(2, "Beta")
         self.event_results: dict[tuple[str, datetime.date], EventResult] = {
             ("Alpha", datetime.date(2026, 4, 11)): self.make_event_result(self.event_a, [(2, "SM30-34"), (1, "VM35-39"), (4, None)], 3),
             ("Beta", datetime.date(2026, 4, 4)): self.make_event_result(self.event_b, [(1, "SM30-34")], 10),
@@ -799,7 +803,7 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
             raise ParkrunException("No cache")
         return self.event_results[(location_name, event_date)]
 
-    def format(self, results: list[RunnerResult], extra: Any) -> str:
+    def format(self, results: list[RunnerResult], extra: Callable[[RunnerResult], str | None]) -> str:
         with patch("parkrun.tables.runner_stats.fetch_event_result", side_effect=self.fake_fetch_event_result):
             return format_events(results, extra)
 
@@ -1020,10 +1024,11 @@ class TestPeriodicTableAddition(unittest.TestCase):
         self.assertEqual(format_periodic_table_moves(moves), expected)
 
 class TestNextEvent(unittest.TestCase):
+    @override
     def setUp(self):
-        self.home = make_event(1, "Apple", 0, 0)
-        self.away = make_event(2, "Orchard", 0, 1)
-        self.events = [self.home, self.away, make_event(3, "Orchard juniors", 0, 0.5, series=2)]
+        self.home: Event = make_event(1, "Apple", 0, 0)
+        self.away: Event = make_event(2, "Orchard", 0, 1)
+        self.events: list[Event] = [self.home, self.away, make_event(3, "Orchard juniors", 0, 0.5, series=2)]
 
     @parameterized.expand([
         ("lat long", "51.5,-0.25", Origin("51.5, -0.25", 51.5, -0.25)),
@@ -1223,11 +1228,12 @@ class TestNextEvent(unittest.TestCase):
             self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=["Compass Club"], parts=["Norht"])
 
 class TestNextEventMap(unittest.TestCase):
+    @override
     def setUp(self):
-        self.home = make_event(1, "Home <1>", 0, 0)
-        self.new = make_event(2, "New & Co", 0, 1)
-        self.other = make_event(4, "Other", 0, 3)
-        self.origin = Origin.from_event(self.home)
+        self.home: Event = make_event(1, "Home <1>", 0, 0)
+        self.new: Event = make_event(2, "New & Co", 0, 1)
+        self.other: Event = make_event(4, "Other", 0, 3)
+        self.origin: Origin = Origin.from_event(self.home)
 
     def test_next_event_map(self):
         with patch("parkrun.maps.next_event_map.map_events") as map_events:

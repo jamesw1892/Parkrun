@@ -51,15 +51,18 @@ def voronoi_layer(events: list[Event], colour: Callable[[Event], str]) -> folium
                 },
             })
 
-    return folium.GeoJson(
-        {"type": "FeatureCollection", "features": features},
-        style_function=lambda feature: {
+    def style(feature: dict[str, dict[str, str]]) -> dict[str, str | float]:
+        return {
             "fillColor": feature["properties"]["colour"],
             "fillOpacity": 0.2,
             "color": "white",
             "weight": 1,
             "opacity": 1,
-        },
+        }
+
+    return folium.GeoJson(
+        {"type": "FeatureCollection", "features": features},
+        style_function=style,
         # Don't capture mouse events meant for the map or markers
         interactive=False,
     )

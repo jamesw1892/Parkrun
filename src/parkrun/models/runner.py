@@ -1,6 +1,7 @@
 import datetime
 from collections import Counter, defaultdict
 from functools import cached_property
+from typing import override
 
 from parkrun import projected_age_range
 from parkrun.api.cache import most_recent_parkrun, parkrun_before
@@ -454,5 +455,6 @@ class Runner:
         estimated_age_cat: str = "" if self.projected_age_category is None else f" {self.projected_age_category}"
         return f"{self.name} ({self.number}){estimated_age_cat}"
 
+    @override
     def __repr__(self) -> str:
         return f"Runner({self.format_identity()}, {len(self.results)} results {date_description(self.start_date, self.end_date)})"

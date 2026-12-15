@@ -2,6 +2,7 @@ import logging
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import override
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ def show_in_browser(html: str) -> None:
             self.wfile.write(page)
             served = True
 
+        @override
         def log_message(self, format: str, *args: object) -> None:
             logger.debug(format, *args)
 

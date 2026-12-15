@@ -5,6 +5,7 @@ the second character is either M (male), or W (female); then there's the ages
 bounding this age category separated with a dash.
 """
 
+from typing import override
 
 # TODO: Properly handle age categories
 # class Gender(Enum):
@@ -80,9 +81,11 @@ class AgeCategory:
         # self.min_age: int = int(splat[0])
         # self.max_age: int = int(splat[1])
 
+    @override
     def __str__(self) -> str:
         return self.string
 
+    @override
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, AgeCategory):
             return False

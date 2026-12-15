@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+from typing import override
 
 from parkrun.models.age_grade import AgeGrade
 from parkrun.models.event import Event
@@ -55,6 +56,7 @@ class RunnerResult:
             PB.from_string(table_row[6]),
         )
 
+    @override
     def __repr__(self) -> str:
         return f"RunnerResult(run number {self.run_number} at {self.location} on {self.date}: position {self.position}, time {self.time}, age grade {self.age_grade}{self.pb.format(', ')})"
 
@@ -64,5 +66,6 @@ class RunnerResult:
     def format_for_result(self) -> str:
         return f"{self.position}, {self.time}, {self.age_grade}{self.pb.format(', ')}"
 
+    @override
     def __str__(self) -> str:
         return f"{self.format_for_event()}: {self.format_for_result()}"

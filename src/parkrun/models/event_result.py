@@ -1,4 +1,5 @@
 import datetime
+from typing import override
 
 from parkrun.models.event import Event
 from parkrun.models.event_runner_result import EventRunnerResult
@@ -26,5 +27,6 @@ class EventResult:
         self.num_finishers: int = num_finishers
         #event_volunteer_results: list[EventVolunteerResult] = event_volunteer_results
 
+    @override
     def __str__(self) -> str:
         return f"{len(self.event_runner_results)} runners at event {self.event_number} on {self.date} at {self.event}"

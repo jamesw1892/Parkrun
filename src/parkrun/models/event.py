@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, override
 
 from parkrun.models.country import Country
 from parkrun.models.country_collection import CountryCollection
@@ -47,16 +47,20 @@ class Event:
     def is_adult(self) -> bool:
         return self.series == 1
 
+    @override
     def __str__(self) -> str:
         return self.name
 
+    @override
     def __eq__(self, other: object) -> bool:
         if isinstance(other, Event):
             return self.id_ == other.id_
         return False
 
+    @override
     def __hash__(self) -> int:
         return hash(self.id_)
 
+    @override
     def __repr__(self) -> str:
         return f"Event({self})"

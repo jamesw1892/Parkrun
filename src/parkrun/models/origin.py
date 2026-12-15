@@ -1,4 +1,4 @@
-from typing import NamedTuple
+from typing import NamedTuple, override
 
 from parkrun.api.utils import distance_km
 from parkrun.models.event import Event
@@ -22,5 +22,6 @@ class Origin(NamedTuple):
     def distance_km(self, event: Event) -> float:
         return distance_km(self.lat, self.long, event.lat, event.long)
 
+    @override
     def __str__(self) -> str:
         return self.name

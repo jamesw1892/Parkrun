@@ -1,3 +1,5 @@
+from typing import override
+
 from parkrun.models.age_category import AgeCategory
 from parkrun.models.age_grade import AgeGrade
 from parkrun.models.position import Position
@@ -29,8 +31,10 @@ class EventRunnerResult:
         self.achievement: str = achievement
         self.time: Time = time
 
+    @override
     def __str__(self) -> str:
         return f"{self.name} ({self.id_}) came {self.position}"
 
+    @override
     def __repr__(self) -> str:
         return str(self)

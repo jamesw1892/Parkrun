@@ -1,5 +1,5 @@
 from collections.abc import Generator
-from typing import Any
+from typing import Any, override
 
 from parkrun.models.country_collection import CountryCollection
 from parkrun.models.event import Event
@@ -30,5 +30,6 @@ class EventCollection:
     def __iter__(self) -> Generator[Event, None, None]:
         yield from self.events_by_id.values()
 
+    @override
     def __repr__(self) -> str:
         return f"EventCollection(count={len(self.event_ids_by_name)})"

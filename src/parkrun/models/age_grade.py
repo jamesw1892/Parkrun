@@ -1,3 +1,6 @@
+from typing import override
+
+
 # TODO: Extend float to inherit all its operations?
 class AgeGrade:
     """
@@ -13,5 +16,6 @@ class AgeGrade:
 
         self.value = float(string.removesuffix("%")) / 100
 
+    @override
     def __str__(self) -> str:
         return self.string

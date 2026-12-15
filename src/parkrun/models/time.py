@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+from typing import override
 
 
 # TODO: Extend timedelta to inherit all its operations?
@@ -33,5 +34,6 @@ class Time:
         string: str = str(timedelta).split(".")[0].removeprefix("0:")
         return Time(string, timedelta)
 
+    @override
     def __str__(self) -> str:
         return self.string
