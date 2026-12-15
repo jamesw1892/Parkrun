@@ -5,10 +5,10 @@ from matplotlib.ticker import FuncFormatter
 from parkrun.graphs.utils import results_graph
 
 
-def _format_time(seconds, _):
+def _format_time(seconds: float, _: int | None) -> str:
     """Convert seconds to MM:SS format for y-axis labels"""
-    minutes = int(seconds // 60)
-    secs = int(seconds % 60)
+    minutes: int = int(seconds // 60)
+    secs: int = int(seconds % 60)
     return f"{minutes:02d}:{secs:02d}"
 
 def time_graph(

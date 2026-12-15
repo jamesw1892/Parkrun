@@ -52,7 +52,7 @@ def fetch_runner_results(
 
     # Extract rows from the table
     rows: list[Tag] = all_results_table.find_all('tr')
-    results = []
+    results: list[list[str]] = []
     for row in rows[1:]: # Skip the header row
         cols = row.find_all('td')
         results.append([col.text.strip() for col in cols])

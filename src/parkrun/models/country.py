@@ -8,7 +8,7 @@ class Country:
     def __init__(
         self,
         id_: int,
-        url: str,
+        url: str | None,
         bounds: list[int],
     ):
         self.id_: int = id_
@@ -17,7 +17,7 @@ class Country:
         self.tld: str = url.split(".")[-1].upper() if url is not None else "Unknown (discontinued event)"
         self.name: str = tld_to_name.get(self.tld, self.tld)
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         if isinstance(other, Country):
             return self.id_ == other.id_
         return False

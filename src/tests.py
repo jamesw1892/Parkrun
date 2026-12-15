@@ -1,3 +1,6 @@
+# unittest sets up instance variables in setUp rather than __init__
+# pyright: reportUninitializedInstanceVariable=false
+
 import datetime
 import html
 import io
@@ -5,7 +8,7 @@ import os
 import random
 import unittest
 from contextlib import redirect_stdout
-from typing import Any
+from typing import Any, cast
 from unittest.mock import patch
 
 import numpy as np
@@ -696,7 +699,9 @@ class TestVoronoi(unittest.TestCase):
             for i, (lat, long) in enumerate([(0, 0), (0, 0), (50, 10), (-30, 100), (10, -120)])
         ]
         layer = voronoi_layer(events, lambda event: str(event.id_))
-        self.assertEqual([feature["properties"]["colour"] for feature in layer.data["features"]], ["0", "2", "3", "4"])
+        # folium's inferred type for data is too loose
+        features = cast(list[dict[str, dict[str, str]]], layer.data["features"])
+        self.assertEqual([feature["properties"]["colour"] for feature in features], ["0", "2", "3", "4"])
 
     def test_layer_empty_with_too_few_locations(self):
         events = [make_event(i, lat=i, long=i) for i in range(3)]
@@ -897,12 +902,6 @@ class TestTablePrinter(unittest.TestCase):
     def test_incremental_percentage_without_max_width(self):
         with self.assertRaises(ValueError):
             TablePrinter([("Name", "100%"), ("Count", 5)], None, file=io.StringIO())
-
-    @parameterized.expand([([(1, 5)],), ([("Name", None)],), ([("Name", 1.5)],)])
-    def test_invalid_column_types(self, columns: list[Any]):
-        for incremental in [True, False]:
-            with self.assertRaises(TypeError):
-                TablePrinter(columns, 40, incremental, file=io.StringIO())
 
     def test_incremental_fixed_widths_without_max_width(self):
         out = io.StringIO()

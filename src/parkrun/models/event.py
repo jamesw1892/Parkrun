@@ -50,7 +50,7 @@ class Event:
     def __str__(self) -> str:
         return self.name
 
-    def __eq__(self, other: Any) -> bool:
+    def __eq__(self, other: object) -> bool:
         if isinstance(other, Event):
             return self.id_ == other.id_
         return False

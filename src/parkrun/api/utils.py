@@ -1,33 +1,33 @@
 import datetime
 import math
 from collections import Counter
-from typing import Any
+from collections.abc import Callable, Iterable, Iterator
+from typing import Protocol, Self, TypeVar
 
 
-def _identity(x):
-    return x
+class _Comparable(Protocol):
+    def __lt__(self, other: Self, /) -> bool: ...
 
-def maximals(*args, key=_identity) -> list:
+T = TypeVar("T")
+K = TypeVar("K", bound=_Comparable)
+
+def maximals(iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
     """
-    Analagous to the max(*args, key=None) function but returns a list of all
+    Analagous to the max(iterable, key) function but returns a list of all
     elements of the given iterable that have the maximum value according to key.
     """
 
-    if len(args) == 0:
-        return []
-
-    iterable = args[0] if len(args) == 1 else args
-    it = iter(iterable)
+    it: Iterator[T] = iter(iterable)
     try:
-        first = next(it)
+        first: T = next(it)
     except StopIteration:
         return []
 
-    max_key = key(first)
-    values = [first]
+    max_key: K = key(first)
+    values: list[T] = [first]
     for value in it:
-        this_key = key(value)
-        if this_key > max_key:
+        this_key: K = key(value)
+        if max_key < this_key:
             max_key = this_key
             values = [value]
         elif this_key == max_key:
@@ -35,26 +35,22 @@ def maximals(*args, key=_identity) -> list:
 
     return values
 
-def minimals(*args, key=_identity) -> list:
+def minimals(iterable: Iterable[T], key: Callable[[T], K]) -> list[T]:
     """
-    Analagous to the min(*args, key=None) function but returns a list of all
+    Analagous to the min(iterable, key) function but returns a list of all
     elements of the given iterable that have the minimum value according to key.
     """
 
-    if len(args) == 0:
-        return []
-
-    iterable = args[0] if len(args) == 1 else args
-    it = iter(iterable)
+    it: Iterator[T] = iter(iterable)
     try:
-        first = next(it)
+        first: T = next(it)
     except StopIteration:
         return []
 
-    min_key = key(first)
-    values = [first]
+    min_key: K = key(first)
+    values: list[T] = [first]
     for value in it:
-        this_key = key(value)
+        this_key: K = key(value)
         if this_key < min_key:
             min_key = this_key
             values = [value]
@@ -63,14 +59,14 @@ def minimals(*args, key=_identity) -> list:
 
     return values
 
-def most_common(counter: Counter[Any]) -> tuple[list[Any], int]:
+def most_common(counter: Counter[T]) -> tuple[list[T], int]:
     """
     Given a counter, return the maximum number of any one thing and the list of
     all of those things with the maximum value.
     """
 
-    frequencies: list[tuple[Any, int]] = counter.most_common()
-    values: list[Any] = []
+    frequencies: list[tuple[T, int]] = counter.most_common()
+    values: list[T] = []
     max_frequency: int = frequencies[0][1] if len(frequencies) > 0 else 0
     for value, frequency in frequencies:
         if frequency != max_frequency:

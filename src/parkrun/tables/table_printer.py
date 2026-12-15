@@ -61,15 +61,8 @@ class TablePrinter:
         if max_width is not None:
             self._table.set_max_width(max_width)
 
-        self._headers: list[str] = []
-        widths: list[Width] = []
-        for header, width in columns:
-            if not isinstance(header, str):
-                raise TypeError(f"Header {header!r} is not a string")
-            if not isinstance(width, (int, str)):
-                raise TypeError(f"Width {width!r} is not an int or a string")
-            self._headers.append(header)
-            widths.append(width)
+        self._headers: list[str] = [header for header, _ in columns]
+        widths: list[Width] = [width for _, width in columns]
 
         if not incremental:
             return
@@ -79,6 +72,7 @@ class TablePrinter:
         # Print the header row without the bottom line (it adds a bottom border
         # in addition to the header border despite there being no non-header
         # rows), keeping the bottom line in case there are no rows
+        self._header_bottom_border: str
         header_text, self._header_bottom_border = self._table.reset().header(self._headers).draw().rsplit("\n", 1)
         self._print(header_text)
 

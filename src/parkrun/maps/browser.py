@@ -36,7 +36,7 @@ def show_in_browser(html: str) -> None:
             self.wfile.write(page)
             served = True
 
-        def log_message(self, format, *args):
+        def log_message(self, format: str, *args: object) -> None:
             logger.debug(format, *args)
 
     # Port 0 picks any free port

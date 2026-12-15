@@ -3,6 +3,7 @@ import json
 import logging
 import time
 from functools import cache
+from typing import Any
 
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -144,7 +145,7 @@ def get_attr(tag: Tag, attr: str) -> str:
     return value
 
 @cache
-def _fetch_events_json() -> dict:
+def _fetch_events_json() -> dict[str, dict[str, Any]]:
     json_str: str = fetch(
         url="https://images.parkrun.com/events.json",
         type_name="events",
@@ -216,7 +217,7 @@ def fetch_event_result(
     # Extract the tables with finishers and volunteers in
     tables: list[Tag] = soup.find_all("table")
     assert len(tables) == 2, f"Unexpectedly found {len(tables)} rather than 2 tables in event result page for location '{location_name}' on {event_date_str}"
-    finishers_table, volunteers_table = tables
+    finishers_table, _volunteers_table = tables
 
     # Extract rows from the table
     finisher_rows: list[Tag] = finishers_table.find_all("tr")

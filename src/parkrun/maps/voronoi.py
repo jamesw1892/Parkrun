@@ -35,7 +35,7 @@ def voronoi_layer(events: list[Event], colour: Callable[[Event], str]) -> folium
         if (event.lat, event.long) not in event_by_location:
             event_by_location[event.lat, event.long] = event
 
-    features: list[dict] = []
+    features: list[dict[str, object]] = []
 
     # SphericalVoronoi needs at least 4 points not all on one great circle
     if len(event_by_location) < 4:
