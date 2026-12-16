@@ -15,8 +15,8 @@ Scrapes the parkrun website and prints stat tables / shows graphs about parkrunn
 
 ## Tests and checks
 
-After changing code, run all three and fix any errors before finishing:
+After changing code, run all three in the venv and fix any errors before finishing:
 
 - Tests: `python src/tests.py` (one class: `python src/tests.py <class>`)
 - Lint: `ruff check`
-- Type check: `basedpyright` (with the venv active, or pass `--pythonpath <venv>/bin/python` so installed packages resolve)
+- Type check: `basedpyright`
