@@ -8,7 +8,7 @@ import difflib
 import re
 from collections import Counter
 from collections.abc import Callable
-from typing import Any, NamedTuple
+from typing import NamedTuple
 
 from parkrun import get_achievements, get_next_event_limit, get_origin, get_parts, get_table_max_width
 from parkrun.api.scraper import fetch_events
@@ -105,11 +105,11 @@ class RunnerAchievement(NamedTuple):
     """
 
     name: str
-    ticklist: list[Any]
-    achieved: set[Any]
-    part: Callable[[Event], tuple[Any, str] | None]
+    ticklist: list[str]
+    achieved: set[str]
+    part: Callable[[Event], tuple[str, str] | None]
 
-    def describe(self, event: Event, part: object, detail: str) -> str:
+    def describe(self, event: Event, part: str, detail: str) -> str:
         """
         Describe the progress an event makes, e.g. "Alphabet (B)" or
         "Periodic Table (Tb: takes Te, Tring moves to Tb)".
@@ -126,20 +126,20 @@ def runner_achievements(runner: Runner) -> list[RunnerAchievement]:
     runner's point of view.
     """
 
-    def ticklist_part(event_func: Callable[[Event], Any], ticklist: set[Any], achieved: set[Any]) -> Callable[[Event], tuple[Any, str] | None]:
-        def part(event: Event) -> tuple[Any, str] | None:
-            event_part: Any = event_func(event)
+    def ticklist_part(event_func: Callable[[Event], str], ticklist: set[str], achieved: set[str]) -> Callable[[Event], tuple[str, str] | None]:
+        def part(event: Event) -> tuple[str, str] | None:
+            event_part: str = event_func(event)
             return (event_part, "") if event_part in ticklist and event_part not in achieved else None
         return part
 
     achievements: list[RunnerAchievement] = []
     for name, event_func, ticklist, _ in location_achievements():
-        achieved: set[Any] = location_parts_achieved(runner, event_func, ticklist)
+        achieved: set[str] = location_parts_achieved(runner, event_func, ticklist)
         achievements.append(RunnerAchievement(name, list(ticklist), achieved, ticklist_part(event_func, set(ticklist), achieved)))
 
     addition_func: Callable[[str], tuple[str, list[tuple[str, str]]] | None] = periodic_table_addition(runner)
 
-    def periodic_table_part(event: Event) -> tuple[Any, str] | None:
+    def periodic_table_part(event: Event) -> tuple[str, str] | None:
         addition: tuple[str, list[tuple[str, str]]] | None = addition_func(event.name)
         return None if addition is None else (addition[0], format_periodic_table_moves(addition[1]))
 
@@ -174,7 +174,7 @@ def select_achievements(achievements: list[RunnerAchievement]) -> list[RunnerAch
     by_name: dict[str, RunnerAchievement] = {achievement.name: achievement for achievement in achievements}
     return [by_name[name] for name in dict.fromkeys(_match_names(names, list(by_name), "achievement"))]
 
-def select_parts(achievement: RunnerAchievement) -> list[Any] | None:
+def select_parts(achievement: RunnerAchievement) -> list[str] | None:
     """
     Return the parts of the achievement's ticklist chosen by the parts setting,
     in the order given, or None if not set.
@@ -183,7 +183,7 @@ def select_parts(achievement: RunnerAchievement) -> list[Any] | None:
     names: list[str] | None = get_parts()
     if names is None:
         return None
-    by_name: dict[str, Any] = {str(part): part for part in achievement.ticklist}
+    by_name: dict[str, str] = {str(part): part for part in achievement.ticklist}
     return [by_name[name] for name in dict.fromkeys(_match_names(names, list(by_name), f"{achievement.name} part"))]
 
 def location_progress(achievements: list[RunnerAchievement]) -> Callable[[Event], list[str]]:
@@ -195,7 +195,7 @@ def location_progress(achievements: list[RunnerAchievement]) -> Callable[[Event]
     def progress(event: Event) -> list[str]:
         descriptions: list[str] = []
         for achievement in achievements:
-            part: tuple[Any, str] | None = achievement.part(event)
+            part: tuple[str, str] | None = achievement.part(event)
             if part is not None:
                 descriptions.append(achievement.describe(event, *part))
         return descriptions
@@ -223,7 +223,7 @@ def next_event(runner_ids: list[int], start_date: dt.date, end_date: dt.date) ->
     selected: list[RunnerAchievement] = select_achievements(achievements)
     is_filtered: bool = get_achievements() is not None
 
-    parts: list[Any] | None = None
+    parts: list[str] | None = None
     if get_parts() is not None:
         if not is_filtered or len(selected) != 1:
             raise ValueError(f"--part needs exactly one --achievement, one of: {', '.join(achievement.name for achievement in achievements)}")
@@ -246,7 +246,7 @@ def next_event(runner_ids: list[int], start_date: dt.date, end_date: dt.date) ->
         towards += f" ({', '.join(map(str, parts))})"
     print(f"Nearest new events{towards} for {runner.format_identity()} {date_description(start_date, end_date)}, from {origin}")
     if parts is not None:
-        done: list[Any] = [part for part in parts if part in selected[0].achieved]
+        done: list[str] = [part for part in parts if part in selected[0].achieved]
         if done:
             print(f"Already done: {', '.join(map(str, done))}")
 

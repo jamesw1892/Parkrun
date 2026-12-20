@@ -2,6 +2,7 @@ import datetime as dt
 import logging
 import pickle
 from pathlib import Path
+from typing import cast
 
 from platformdirs import user_cache_dir
 
@@ -191,7 +192,7 @@ def check_cache_obj(type_name: str, file_name: str, is_cache_valid_forever: bool
     cache: bytes | None = check_cache(type_name, file_name, is_cache_valid_forever)
     if cache is None:
         return None
-    return pickle.loads(cache)
+    return cast("object", pickle.loads(cache))
 
 def write_cache(type_name: str, file_name: str, contents: bytes) -> None:
     """

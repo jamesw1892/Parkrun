@@ -1,7 +1,7 @@
 import math
 from collections.abc import Sequence
 from types import TracebackType
-from typing import Any, Self, TextIO
+from typing import Self, TextIO
 
 from texttable import Texttable
 
@@ -53,7 +53,7 @@ class TablePrinter:
 
         self._incremental: bool = incremental
         self._file: TextIO | None = file
-        self._rows: list[Sequence[Any]] = []
+        self._rows: list[Sequence[object]] = []
         self._has_printed_row: bool = False
         self._finished: bool = False
 
@@ -149,7 +149,7 @@ class TablePrinter:
     def _print(self, text: str) -> None:
         print(text, file=self._file, flush=True)
 
-    def add_row(self, row: Sequence[Any]) -> None:
+    def add_row(self, row: Sequence[object]) -> None:
         """
         Print the row now if incremental, otherwise store it to print in
         finish().

@@ -7,7 +7,6 @@ import datetime as dt
 from collections import Counter
 from collections.abc import Callable
 from itertools import zip_longest
-from typing import Any
 
 from texttable import Texttable
 
@@ -22,13 +21,13 @@ from parkrun.models.runner_result import RunnerResult
 def _format_thing_count(thing: object, count: int) -> str:
     return f"{thing} ({count})"
 
-def most_common_things_runner(
+def most_common_things_runner[T](
     runner_ids: list[int],
-    runner_to_counter: Callable[[Runner], Counter[Any]],
+    runner_to_counter: Callable[[Runner], Counter[T]],
     start_date: dt.date,
     end_date: dt.date,
-    format_thing: Callable[[Any, int], str] = _format_thing_count,
-    sort_key: Callable[[Any, int], float] | None = None,
+    format_thing: Callable[[T, int], str] = _format_thing_count,
+    sort_key: Callable[[T, int], float] | None = None,
 ) -> None:
     """
     Print a table with a column for each parkrunner where the column is the
@@ -48,11 +47,11 @@ def most_common_things_runner(
     """
 
     runners: list[Runner] = [fetch_runner_results(runner_id, start_date, end_date) for runner_id in runner_ids]
-    counters: list[Counter[Any]] = list(map(runner_to_counter, runners))
+    counters: list[Counter[T]] = list(map(runner_to_counter, runners))
     if sort_key is None:
-        most_common_things: list[list[tuple[Any, int]]] = [counter.most_common() for counter in counters]
+        most_common_things: list[list[tuple[T, int]]] = [counter.most_common() for counter in counters]
     else:
-        key: Callable[[Any, int], float] = sort_key
+        key: Callable[[T, int], float] = sort_key
         most_common_things = [sorted(counter.items(), key=lambda item: key(item[0], item[1]), reverse=True) for counter in counters]
 
     table = Texttable(get_table_max_width())
@@ -63,7 +62,7 @@ def most_common_things_runner(
         rank += 1
     print(table.draw())
 
-def most_common_things_result(runner_ids: list[int], result_to_thing: Callable[[RunnerResult], Any], start_date: dt.date, end_date: dt.date) -> None:
+def most_common_things_result[T](runner_ids: list[int], result_to_thing: Callable[[RunnerResult], T], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table with a column for each parkrunner where the column is the
     list of the things in order from most common to least common. The thing is

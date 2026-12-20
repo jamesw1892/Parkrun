@@ -8,7 +8,6 @@ import re
 import string
 from collections.abc import Callable
 from functools import cache
-from typing import Any
 
 import unidecode
 from texttable import Texttable
@@ -32,9 +31,9 @@ def result_to_date(result: RunnerResult) -> str:
 # An achievement ticked off just by doing locations: its name, a function from
 # an event to the part of the ticklist it achieves (which needn't be in the
 # ticklist), the ticklist and how to format the result that achieved a part
-LocationAchievement = tuple[str, Callable[[Event], Any], list[Any], Callable[[RunnerResult], str]]
+LocationAchievement = tuple[str, Callable[[Event], str], list[str], Callable[[RunnerResult], str]]
 
-def each_result(result_func: Callable[[RunnerResult], Any]) -> Callable[[Runner], dict[Any, RunnerResult]]:
+def each_result(result_func: Callable[[RunnerResult], str]) -> Callable[[Runner], dict[str, RunnerResult]]:
     """
     Return a function for an achievement where each result achieves the part
     of the ticklist given by the result function. The returned function takes
@@ -45,7 +44,7 @@ def each_result(result_func: Callable[[RunnerResult], Any]) -> Callable[[Runner]
     # Results are most recent first so earlier results overwrite later ones
     return lambda runner: {result_func(result): result for result in runner.results}
 
-def each_location(event_func: Callable[[Event], Any]) -> Callable[[Runner], dict[Any, RunnerResult]]:
+def each_location(event_func: Callable[[Event], str]) -> Callable[[Runner], dict[str, RunnerResult]]:
     """
     Like each_result but for an achievement where each result's location
     achieves the part of the ticklist given by the event function.
@@ -205,7 +204,7 @@ def location_achievements() -> tuple[LocationAchievement, ...]:
         location_matches("Queen of the Palace", r"\bPalace\b|\bPally\b"),
     )
 
-def location_parts_achieved(runner: Runner, event_func: Callable[[Event], Any], ticklist: list[Any]) -> set[Any]:
+def location_parts_achieved(runner: Runner, event_func: Callable[[Event], str], ticklist: list[str]) -> set[str]:
     """
     Return the parts of the ticklist of a location achievement that the runner
     has achieved.
@@ -214,7 +213,7 @@ def location_parts_achieved(runner: Runner, event_func: Callable[[Event], Any], 
     return {event_func(event) for event in runner.unique_locations}.intersection(ticklist)
 
 @cache
-def _calc_achievements() -> tuple[tuple[str, Callable[[Runner], dict[Any, RunnerResult]], list[Any], Callable[[RunnerResult], str]], ...]:
+def _calc_achievements() -> tuple[tuple[str, Callable[[Runner], dict[str, RunnerResult]], list[str], Callable[[RunnerResult], str]], ...]:
 
     # Calculate all strings of the form MM-DD for all days in a (leap) year for use
     # in the Calendar Bingo achievement
@@ -231,15 +230,15 @@ def _calc_achievements() -> tuple[tuple[str, Callable[[Runner], dict[Any, Runner
         ("Stopwatch Bingo", each_result(lambda result: f"{result.time.timedelta.seconds % 60:02}"), [f"{n:02}" for n in range(60)], result_to_event),
     )
 
-def runner_to_achievement_progress(runner: Runner, runner_func: Callable[[Runner], dict[Any, RunnerResult]], ticklist: list[Any], format_result: Callable[[RunnerResult], str]) -> str:
+def runner_to_achievement_progress(runner: Runner, runner_func: Callable[[Runner], dict[str, RunnerResult]], ticklist: list[str], format_result: Callable[[RunnerResult], str]) -> str:
     """
     Helper function for achievements. Takes a runner and the runner function
     and ticklist of an achievement and returns a string detailing the runner's
     progress towards the achievement.
     """
 
-    achieved_where: dict[Any, RunnerResult] = runner_func(runner)
-    achieved: set[Any] = set(achieved_where)
+    achieved_where: dict[str, RunnerResult] = runner_func(runner)
+    achieved: set[str] = set(achieved_where)
 
     # Remove any not in the ticklist
     achieved.intersection_update(set(ticklist))

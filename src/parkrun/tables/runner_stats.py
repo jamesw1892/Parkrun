@@ -4,7 +4,6 @@ Print a table with statistics about each given parkrunner side-by-side.
 
 import datetime as dt
 from collections.abc import Callable, Iterable
-from typing import Any
 
 from texttable import Texttable
 
@@ -66,7 +65,7 @@ def num_finishers_at(result: RunnerResult) -> str | None:
     event_result: EventResult | None = fetch_event_result_of(result)
     return None if event_result is None else f"of {event_result.num_finishers}"
 
-def format_iterable(iterable: Iterable[Any]) -> str:
+def format_iterable(iterable: Iterable[object]) -> str:
     return ", ".join(sorted(map(str, iterable)))
 
 def format_streak(streak: int, start: dt.date, end: dt.date) -> str:
@@ -85,7 +84,7 @@ def format_floating_streak(streak: int, stretches: list[tuple[dt.date, dt.date]]
     ranges: str = ", ".join(f"{start} - {end}" if start != end else f"{end}" for start, end in stretches)
     return f"{streak} ({ranges})"
 
-def get_stats(start_date: dt.date, end_date: dt.date) -> tuple[tuple[str, Callable[[Runner], Any]], ...]:
+def get_stats(start_date: dt.date, end_date: dt.date) -> tuple[tuple[str, Callable[[Runner], object]], ...]:
     """
     Return the statistics to display as pairs of the name of the statistic and a
     function to calculate it from a runner, whose results are only those between
