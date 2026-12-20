@@ -9,7 +9,7 @@ import random
 import unittest
 from collections.abc import Callable
 from contextlib import redirect_stdout
-from typing import Any, cast, override
+from typing import Any, ClassVar, cast, override
 from unittest.mock import patch
 
 import numpy as np
@@ -837,8 +837,8 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
             self.assertIsNone(num_finishers_at(make_result()))
 
 class TestTablePrinter(unittest.TestCase):
-    COLUMNS: list[tuple[str, Any]] = [("Name", "60%"), ("Count", 6), ("Place", "40%")]
-    ROWS: list[list[Any]] = [["A long made up name", 3, "Fakeville"], ["B", 12, "Nowhere"]]
+    COLUMNS: ClassVar[list[tuple[str, Any]]] = [("Name", "60%"), ("Count", 6), ("Place", "40%")]
+    ROWS: ClassVar[list[list[Any]]] =[["A long made up name", 3, "Fakeville"], ["B", 12, "Nowhere"]]
 
     def draw(self, rows: list[list[Any]], incremental: bool) -> str:
         out = io.StringIO()
@@ -936,10 +936,9 @@ class TestTablePrinter(unittest.TestCase):
 
     def test_exception_does_not_finish(self):
         out = io.StringIO()
-        with self.assertRaises(KeyError):
-            with TablePrinter(self.COLUMNS, 40, False, file=out) as table:
-                table.add_row(self.ROWS[0])
-                raise KeyError
+        with self.assertRaises(KeyError), TablePrinter(self.COLUMNS, 40, False, file=out) as table:
+            table.add_row(self.ROWS[0])
+            raise KeyError
         self.assertEqual(out.getvalue(), "")
 
 class TestDistanceKm(unittest.TestCase):
@@ -954,7 +953,7 @@ class TestDistanceKm(unittest.TestCase):
         self.assertAlmostEqual(distance_km(*points), expected, places=1)
 
 class TestPeriodicTableAddition(unittest.TestCase):
-    ELEMENTS: list[str] = ["A", "Ab", "Ac", "B", "Ba", "Bc", "C", "Ca", "Cb"]
+    ELEMENTS: ClassVar[list[str]] =["A", "Ab", "Ac", "B", "Ba", "Bc", "C", "Ca", "Cb"]
 
     @staticmethod
     def random_location_names(rng: random.Random) -> list[str]:
@@ -967,7 +966,7 @@ class TestPeriodicTableAddition(unittest.TestCase):
             for i in range(len(location_names) + 1):
                 before = best_assignment(self.ELEMENTS, location_names[:i])
                 before_copy = dict(before)
-                extended = best_assignment(self.ELEMENTS, location_names[i:], before, dict())
+                extended = best_assignment(self.ELEMENTS, location_names[i:], before, {})
                 self.assertEqual(extended, best_assignment(self.ELEMENTS, location_names), location_names)
                 self.assertEqual(before, before_copy, "Previous assignment modified")
 

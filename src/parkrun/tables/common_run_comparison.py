@@ -40,7 +40,7 @@ def common_run_comparison(runner_ids: list[int], start_date: datetime.date, end_
                 rows[event].append(result.format_for_result())
 
     table = Texttable(get_table_max_width())
-    table.header(["Parkrunner"] + identities)
+    table.header(["Parkrunner", *identities])
     for event in sorted(rows):
         table.add_row([event] + rows[event])
     print(table.draw())

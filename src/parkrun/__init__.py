@@ -49,7 +49,7 @@ def projected_age_range(
 
     return min_age, max_age
 
-PARKRUNNERS_ENV_NAME_TO_ID: dict[str, int] = dict()
+PARKRUNNERS_ENV_NAME_TO_ID: dict[str, int] = {}
 for key, value in os.environ.items():
     if key.startswith("PARKRUNNER_"):
         try:
@@ -58,11 +58,11 @@ for key, value in os.environ.items():
             continue
 
 ALL_PARKRUNNER_IDS: list[int] = list(PARKRUNNERS_ENV_NAME_TO_ID.values())
-_TABLE_MAX_WIDTH: int = int(os.getenv("TABLE_MAX_WIDTH", 180))
+_TABLE_MAX_WIDTH: int = int(os.getenv("TABLE_MAX_WIDTH", "180"))
 _CACHE_FORCE_VALID: bool = _env_strtobool("CACHE_FORCE_VALID", False)
 _CACHE_FORCE_INVALID: bool = _env_strtobool("CACHE_FORCE_INVALID", False)
-_MIN_SECS_BETWEEN_QUERIES: int = int(os.getenv("MIN_SECS_BETWEEN_QUERIES", 5))
-_REQUEST_TIMEOUT_SECS: float = float(os.getenv("REQUEST_TIMEOUT_SECS", 5))
+_MIN_SECS_BETWEEN_QUERIES: int = int(os.getenv("MIN_SECS_BETWEEN_QUERIES", "5"))
+_REQUEST_TIMEOUT_SECS: float = float(os.getenv("REQUEST_TIMEOUT_SECS", "5"))
 # Event name or "lat,long" to measure distances from, or None for the
 # parkrunner's most common location
 _ORIGIN: str | None = os.getenv("ORIGIN") or None

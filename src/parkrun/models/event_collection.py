@@ -8,10 +8,10 @@ from parkrun.models.event import Event
 class EventCollection:
     def __init__(self, events: dict[str, dict[str, Any]]):
         self._countries: CountryCollection = CountryCollection(events)
-        self.events_by_id: dict[int, Event] = dict()
-        self.event_ids_by_name: dict[str, int] = dict()
-        for event in events["events"]["features"]:
-            event = Event.from_dict(event, self._countries)
+        self.events_by_id: dict[int, Event] = {}
+        self.event_ids_by_name: dict[str, int] = {}
+        for event_dict in events["events"]["features"]:
+            event = Event.from_dict(event_dict, self._countries)
             self.events_by_id[event.id_] = event
             self.event_ids_by_name[event.name] = event.id_
 

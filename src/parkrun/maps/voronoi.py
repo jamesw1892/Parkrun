@@ -166,7 +166,7 @@ def _cell_rings(vertices: np.ndarray, centre_long: float, pole: float | None) ->
         # Mercator) map ends.
         if turn < 0:
             # Go round the other way so the longitude increases
-            ring = [[first_long + turn, first_lat]] + ring[:0:-1]
+            ring = [[first_long + turn, first_lat], *ring[:0:-1]]
             first_long += turn
         # The edge starts at first_long + 360 * turns and ends a turn later,
         # so start at or left of -180 and end at or right of 180

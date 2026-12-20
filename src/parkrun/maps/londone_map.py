@@ -42,7 +42,7 @@ def londone_map(
     runner: Runner | None = fetch_runner_results(runner_ids[0], start_date, end_date) if runner_ids else None
 
     events_by_name: dict[str, Event] = {event.name: event for event in fetch_events() if event.is_adult()}
-    event_lists: dict[Event, tuple[str, str]] = dict()
+    event_lists: dict[Event, tuple[str, str]] = {}
     for list_name, names, not_done_colour in LISTS:
         for name in names:
             if name in events_by_name:
@@ -63,10 +63,9 @@ def londone_map(
             lines.append(f"Done {count} time{'' if count == 1 else 's'}" if count else "Not done")
         return "<br>".join(lines)
 
-    legend: dict[str, str] = dict()
+    legend: dict[str, str] = {}
     if runner is not None:
         legend[html.escape(runner.format_identity())] = DONE_COLOUR
-    for list_name, _, not_done_colour in LISTS:
-        legend[list_name] = not_done_colour
+    legend |= {list_name: not_done_colour for list_name, _, not_done_colour in LISTS}
 
     map_events(event_lists, "LonDone Events", colour, popup_html, voronoi, legend)

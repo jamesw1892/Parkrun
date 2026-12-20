@@ -40,7 +40,7 @@ def most_common_things_runner(
     is just '<thing> (<count>)'.
     If sort_key is provided then sort the results by the outcome of this
     (in descending order) rather than just the number in the counter.
-    
+
     For example, since Runner has an attribute locations_counter, to print a
     table of all unique locations the runner has run at with how many times each
     one has been run, from most ran at to least ran at, call the function like

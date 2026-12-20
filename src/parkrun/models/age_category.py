@@ -90,3 +90,7 @@ class AgeCategory:
         if not isinstance(other, AgeCategory):
             return False
         return self.string == other.string
+
+    @override
+    def __hash__(self) -> int:
+        return hash(self.string)

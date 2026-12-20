@@ -38,7 +38,7 @@ def pb_progress(runner_ids: list[int], start_date: datetime.date, end_date: date
     # date is a string with details about the improvement. If they didn't
     # improve, it is an empty string. These lists will become the rows of the
     # output table.
-    dates_and_times: dict[datetime.date, list[str]] = dict()
+    dates_and_times: dict[datetime.date, list[str]] = {}
 
     weeks_ago: list[int] = []
     num_runs_ago: list[int] = []

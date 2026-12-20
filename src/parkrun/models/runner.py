@@ -44,13 +44,13 @@ class Runner:
         self.first_result: RunnerResult | None = results[-1] if len(results) > 0 else None
         self.latest_result: RunnerResult | None = results[0] if len(results) > 0 else None
 
-        self.total_run_time: Time = Time.from_timedelta(sum(map(lambda result: result.time.timedelta, results), start=datetime.timedelta()))
+        self.total_run_time: Time = Time.from_timedelta(sum((result.time.timedelta for result in results), start=datetime.timedelta()))
         self.average_run_time: Time = Time.from_timedelta(self.total_run_time.timedelta / max(len(results), 1))
         # total_seconds: int = round(ans.total_seconds())
         # mins, secs = divmod(total_seconds, 60)
         # return f"{mins:02d}:{secs:02d}"
 
-        self.unique_locations: set[Event] = set(map(lambda result: result.location, results))
+        self.unique_locations: set[Event] = {result.location for result in results}
         self.num_unique_locations: int = len(self.unique_locations)
 
         self.tourism_percentage: float = self.num_unique_locations / max(len(results), 1)
@@ -244,8 +244,8 @@ class Runner:
                 # already in the set
                 start: datetime.date = self.results[index - 1].date
                 break
-            else:
-                locations.add(result.location.name)
+
+            locations.add(result.location.name)
         else:
             start = self.results[-1].date
 

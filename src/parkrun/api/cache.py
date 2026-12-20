@@ -115,7 +115,7 @@ def max_parkruns_in_year(year: int, start_date: datetime.date | None = None, end
 
     return saturday_count + special_event_count
 
-def check_cache(type_name: str, file_name: str, is_cache_valid_forever: bool) -> None | bytes:
+def check_cache(type_name: str, file_name: str, is_cache_valid_forever: bool) -> bytes | None:
     """
     If the data of type `type_name` and name `file_name` is in the cache and
     valid then return the file's contents as bytes. Otherwise, return None.
@@ -158,7 +158,7 @@ def check_cache(type_name: str, file_name: str, is_cache_valid_forever: bool) ->
     with open(file_path, "rb") as f:
         return f.read()
 
-def check_cache_str(type_name: str, file_name: str, is_cache_valid_forever: bool) -> None | str:
+def check_cache_str(type_name: str, file_name: str, is_cache_valid_forever: bool) -> str | None:
     """
     If the data of type `type_name` and name `file_name` is in the cache and
     valid then return the file's contents as a string. Otherwise, return None.
@@ -175,7 +175,7 @@ def check_cache_str(type_name: str, file_name: str, is_cache_valid_forever: bool
         return None
     return cache.decode(ENCODING)
 
-def check_cache_obj(type_name: str, file_name: str, is_cache_valid_forever: bool) -> None | object:
+def check_cache_obj(type_name: str, file_name: str, is_cache_valid_forever: bool) -> object | None:
     """
     If the data of type `type_name` and name `file_name` is in the cache and
     valid then decode the file's contents with pickle and return as an object.

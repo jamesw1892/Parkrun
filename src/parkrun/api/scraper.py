@@ -71,7 +71,7 @@ def fetch(url: str, type_name: str, file_name: str, is_cache_valid_forever: bool
         return contents
 
     # Sleep if hitting the website too frequently
-    global last_query
+    global last_query  # noqa: PLW0603 - module-level rate limiting state
     wait_secs: float = (
         datetime.timedelta(seconds=parkrun.get_min_secs_between_queries()) - \
         (datetime.datetime.now() - last_query)

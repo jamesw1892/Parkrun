@@ -48,11 +48,19 @@ line-length = 120
 
 [tool.ruff.lint]
 select = [
-    "E",   # pycodestyle errors: style problems such as bare except
-    "F",   # Pyflakes: likely bugs such as unused imports or undefined names
-    "I",   # isort: import ordering
-    "B",   # flake8-bugbear: common bug patterns such as mutable default arguments
-    "UP",  # pyupgrade: use modern syntax for the requires-python version
+    "E",    # pycodestyle errors: style problems such as bare except
+    "W",    # pycodestyle warnings: whitespace problems such as trailing whitespace
+    "F",    # Pyflakes: likely bugs such as unused imports or undefined names
+    "I",    # isort: import ordering
+    "B",    # flake8-bugbear: common bug patterns such as mutable default arguments
+    "UP",   # pyupgrade: use modern syntax for the requires-python version
+    "C4",   # flake8-comprehensions: use literals and comprehensions over dict()/map() etc.
+    "SIM",  # flake8-simplify: code that can be written more simply
+    "RET",  # flake8-return: unnecessary else after return/break etc.
+    "PERF", # Perflint: performance anti-patterns such as loops that could be comprehensions
+    "PIE",  # flake8-pie: miscellaneous unnecessary code
+    "RUF",  # Ruff-specific rules such as mutable class attributes
+    "PLW",  # Pylint warnings: likely bugs such as __eq__ without __hash__
 ]
 ignore = [
     "E501",  # line-too-long: long lines (e.g. help strings) are deliberate

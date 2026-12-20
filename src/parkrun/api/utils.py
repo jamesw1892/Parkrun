@@ -80,13 +80,10 @@ def date_description(start_date: datetime.date, end_date: datetime.date) -> str:
     if start_date == datetime.date.min:
         if end_date == datetime.date.max:
             return "from all time"
-        else:
-            return f"up to {end_date}"
-    else:
-        if end_date == datetime.date.max:
-            return f"since {start_date}"
-        else:
-            return f"between {start_date} and {end_date}"
+        return f"up to {end_date}"
+    if end_date == datetime.date.max:
+        return f"since {start_date}"
+    return f"between {start_date} and {end_date}"
 
 EARTH_RADIUS_KM: float = 6371.0
 

@@ -16,7 +16,7 @@ from parkrun.models.runner_result import RunnerResult
 
 logger = logging.getLogger(__name__)
 
-ELEMENTS: Sequence[str] = "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split()
+ELEMENTS: Sequence[str] = "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split()  # noqa: SIM905 - more readable than a list of 118 strings
 
 logger.debug("Loaded %d elements", len(ELEMENTS))
 
@@ -135,11 +135,11 @@ def best_assignment(
     # Precompute the edges of the graph: which elements each location could be
     # used for, in the given order of elements for deterministic results.
     if candidates is None:
-        candidates = dict()
-    for location_name in [*location_names, *(assignment or dict()).values()]:
+        candidates = {}
+    for location_name in [*location_names, *(assignment or {}).values()]:
         if location_name not in candidates:
             candidates[location_name] = [element for element in elements if can_spell(element, location_name)]
-    element_to_location: dict[str, str] = dict(assignment or dict())
+    element_to_location: dict[str, str] = dict(assignment or {})
     location_to_element: dict[str, str] = {location_name: element for element, location_name in element_to_location.items()}
 
     def try_assign(new_location_name: str) -> bool:
@@ -154,7 +154,7 @@ def best_assignment(
         # time is by the shortest path, and elements already reached are skipped
         # to avoid going round in circles.
         queue: deque[str] = deque([new_location_name])
-        reached_from: dict[str, str] = dict()
+        reached_from: dict[str, str] = {}
         while queue:
             location_name = queue.popleft()
             for element in candidates[location_name]:
@@ -169,17 +169,18 @@ def best_assignment(
 
                 # Free, so apply the augmenting path: follow it back to the new
                 # location, moving each location on it to the element after it
+                path_element: str = element
                 while True:
-                    location_name = reached_from[element]
+                    location_name = reached_from[path_element]
                     previous_element = location_to_element.get(location_name)
                     if previous_element is not None:
-                        logger.debug("Moving %s from %s to %s", location_name, previous_element, element)
-                    element_to_location[element] = location_name
-                    location_to_element[location_name] = element
+                        logger.debug("Moving %s from %s to %s", location_name, previous_element, path_element)
+                    element_to_location[path_element] = location_name
+                    location_to_element[location_name] = path_element
                     if location_name == new_location_name:
                         return True
                     assert previous_element is not None
-                    element = previous_element
+                    path_element = previous_element
 
         return False
 
@@ -232,7 +233,7 @@ def _first_visit_location_names(runner: Runner) -> dict[str, RunnerResult]:
 
     # Results are most recent first so reverse to get the first result at each
     # location, in order of first visit
-    first_results: dict[str, RunnerResult] = dict()
+    first_results: dict[str, RunnerResult] = {}
     for result in reversed(runner.results):
         first_results.setdefault(result.location.name, result)
     return first_results
@@ -259,6 +260,6 @@ def periodic_table_addition(runner: Runner) -> Callable[[str], tuple[str, list[t
     """
 
     elements: list[str] = elements_by_rarity()
-    candidates: dict[str, list[str]] = dict()
+    candidates: dict[str, list[str]] = {}
     assignment: dict[str, str] = best_assignment(elements, list(_first_visit_location_names(runner)), candidates=candidates)
     return lambda location_name: addition(elements, assignment, location_name, candidates)
