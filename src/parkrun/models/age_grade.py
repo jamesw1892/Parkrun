@@ -7,7 +7,7 @@ class AgeGrade:
     Value is a float between 0 and 1 representing the percentage.
     String is formatted 'xx.xx%'.
     """
-    def __init__(self, string: str):
+    def __init__(self, string: str) -> None:
         self.string: str = string
 
         if string == "":

@@ -10,7 +10,7 @@ import unittest
 from collections.abc import Callable
 from contextlib import redirect_stdout
 from typing import Any, ClassVar, cast, override
-from unittest.mock import patch
+from unittest.mock import _Call, patch
 
 import numpy as np
 from matplotlib.path import Path
@@ -101,7 +101,7 @@ class TestStreaks(unittest.TestCase):
         ([dt.date(2026, 4, 11), dt.date(2026, 3, 28), dt.date(2026, 3, 21)], (2, [(dt.date(2026, 3, 21), dt.date(2026, 3, 28))])),
         ([dt.date(2026, 4, 11), dt.date(2026, 3, 28), dt.date(2026, 3, 21), dt.date(2026, 3, 7)], (2, [(dt.date(2026, 3, 21), dt.date(2026, 3, 28))])),
     ])
-    def test_floating_streak(self, dates: list[dt.date], expected: tuple[int, list[tuple[dt.date, dt.date]]]):
+    def test_floating_streak(self, dates: list[dt.date], expected: tuple[int, list[tuple[dt.date, dt.date]]]) -> None:
         runner = make_runner([make_result(date=date) for date in dates])
         self.assertEqual(runner.floating_streak, expected)
 
@@ -114,7 +114,7 @@ class TestStreaks(unittest.TestCase):
         ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (3, dt.date(2026, 3, 21))], (3, [(dt.date(2026, 3, 21), dt.date(2026, 4, 4))])),
         ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (2, dt.date(2026, 3, 21))], (2, [(dt.date(2026, 4, 4), dt.date(2026, 4, 11)), (dt.date(2026, 3, 28), dt.date(2026, 4, 4)), (dt.date(2026, 3, 21), dt.date(2026, 3, 28))])),
     ])
-    def test_floating_tourist_streak2(self, results: list[tuple[int, dt.date]], expected: tuple[int, list[tuple[dt.date, dt.date]]]):
+    def test_floating_tourist_streak2(self, results: list[tuple[int, dt.date]], expected: tuple[int, list[tuple[dt.date, dt.date]]]) -> None:
         runner = make_runner([make_result(make_event(loc_id), date) for loc_id, date in results])
         self.assertEqual(runner.floating_tourist_streak2, expected)
 
@@ -128,7 +128,7 @@ class TestStreaks(unittest.TestCase):
         ([(4, dt.date(2026, 4, 18)), (3, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (2, dt.date(2026, 3, 21)), (1, dt.date(2026, 3, 14))], (2, [(dt.date(2026, 3, 14), dt.date(2026, 3, 21)), (dt.date(2026, 4, 4), dt.date(2026, 4, 18))])),
         ([(4, dt.date(2026, 4, 25)), (3, dt.date(2026, 4, 18)), (1, dt.date(2026, 4, 11)), (5, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (2, dt.date(2026, 3, 21)), (1, dt.date(2026, 3, 14))], (2, [(dt.date(2026, 3, 14), dt.date(2026, 3, 21)), (dt.date(2026, 4, 18), dt.date(2026, 4, 25))])),
     ])
-    def test_floating_tourist_streak(self, results: list[tuple[int, dt.date]], expected: tuple[int, list[tuple[dt.date, dt.date]]]):
+    def test_floating_tourist_streak(self, results: list[tuple[int, dt.date]], expected: tuple[int, list[tuple[dt.date, dt.date]]]) -> None:
         runner = make_runner([make_result(make_event(loc_id), date) for loc_id, date in results])
         self.assertEqual(runner.floating_tourist_streak, expected)
 
@@ -143,7 +143,7 @@ class TestPcIndex(unittest.TestCase):
         ("three_countries_limited_by_count", [(1, 1), (1, 1), (2, 1), (2, 1), (3, 2), (3, 2), (4, 2), (4, 2), (5, 3), (5, 3), (5, 3)], 2),
         ("discontinued_ignored", [(1, 1), (1, 1), (2, 1), (2, 1), (3, 0), (3, 0), (4, 0), (4, 0)], 1),
     ])
-    def test_pc_index(self, _name: str, results: list[tuple[int, int]], expected: int):
+    def test_pc_index(self, _name: str, results: list[tuple[int, int]], expected: int) -> None:
         countries: dict[int, Country] = {country_id: Country(country_id, "url", [0, 0, 0, 0]) for _, country_id in results}
         runner = make_runner([make_result(make_event(loc_id, country=countries[country_id])) for loc_id, country_id in results])
         self.assertEqual(runner.pc_index, expected)
@@ -159,158 +159,158 @@ class TestCIndex(unittest.TestCase):
         ("three_countries_three_events", [(1, 1), (2, 1), (3, 1), (4, 2), (5, 2), (6, 2), (7, 3), (8, 3), (9, 3)], 3),
         ("discontinued_ignored", [(1, 1), (2, 1), (3, 0), (4, 0)], 1),
     ])
-    def test_c_index(self, _name: str, results: list[tuple[int, int]], expected: int):
+    def test_c_index(self, _name: str, results: list[tuple[int, int]], expected: int) -> None:
         countries: dict[int, Country] = {country_id: Country(country_id, "url", [0, 0, 0, 0]) for _, country_id in results}
         runner = make_runner([make_result(make_event(loc_id, country=countries[country_id])) for loc_id, country_id in results])
         self.assertEqual(runner.c_index, expected)
 
 class TestMostRecentParkrun(unittest.TestCase):
 
-    def test_today_is_saturday_before_start(self):
+    def test_today_is_saturday_before_start(self) -> None:
         reference = dt.datetime(2025, 8, 16, HR_RESULT_START - 1, 59)  # Saturday
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 8, 9, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_today_is_saturday_after_start(self):
+    def test_today_is_saturday_after_start(self) -> None:
         reference = dt.datetime(2025, 8, 16, HR_RESULT_START)  # Saturday
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_today_is_saturday_before_end(self):
+    def test_today_is_saturday_before_end(self) -> None:
         reference = dt.datetime(2025, 8, 16, HR_RESULT_END)  # Saturday
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_today_is_saturday_after_end(self):
+    def test_today_is_saturday_after_end(self) -> None:
         reference = dt.datetime(2025, 8, 16, HR_RESULT_END, 1)  # Saturday
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_today_is_sunday(self):
+    def test_today_is_sunday(self) -> None:
         reference = dt.datetime(2025, 8, 17)  # Sunday
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_today_is_monday(self):
+    def test_today_is_monday(self) -> None:
         reference = dt.datetime(2025, 8, 18)  # Monday
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_today_is_friday(self):
+    def test_today_is_friday(self) -> None:
         reference = dt.datetime(2025, 8, 15)  # Friday
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 8, 9, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_christmas_day_before_start(self):
+    def test_christmas_day_before_start(self) -> None:
         reference = dt.datetime(2025, 12, 25, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 20, HR_RESULT_END) # Saturday before Christmas
         self.assertEqual(result, expected)
 
-    def test_christmas_day_after_start(self):
+    def test_christmas_day_after_start(self) -> None:
         reference = dt.datetime(2025, 12, 25, HR_RESULT_START)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_christmas_day_before_end(self):
+    def test_christmas_day_before_end(self) -> None:
         reference = dt.datetime(2025, 12, 25, HR_RESULT_END)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_christmas_day_after_end(self):
+    def test_christmas_day_after_end(self) -> None:
         reference = dt.datetime(2025, 12, 25, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_day_after_christmas_day(self):
+    def test_day_after_christmas_day(self) -> None:
         reference = dt.datetime(2025, 12, 26)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_sat_after_christmas_day_before_start(self):
+    def test_sat_after_christmas_day_before_start(self) -> None:
         reference = dt.datetime(2025, 12, 27, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 25, HR_RESULT_END) # Christmas
         self.assertEqual(result, expected)
 
-    def test_sat_after_christmas_day_after_start(self):
+    def test_sat_after_christmas_day_after_start(self) -> None:
         reference = dt.datetime(2025, 12, 27, HR_RESULT_START)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 27, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_sat_after_christmas_day_before_end(self):
+    def test_sat_after_christmas_day_before_end(self) -> None:
         reference = dt.datetime(2025, 12, 27, HR_RESULT_END)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 27, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_sat_after_christmas_day_after_end(self):
+    def test_sat_after_christmas_day_after_end(self) -> None:
         reference = dt.datetime(2025, 12, 27, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 27, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_new_years_day_before_start(self):
+    def test_new_years_day_before_start(self) -> None:
         reference = dt.datetime(2026, 1, 1, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2025, 12, 27, HR_RESULT_END) # Saturday before NY
         self.assertEqual(result, expected)
 
-    def test_new_years_day_after_start(self):
+    def test_new_years_day_after_start(self) -> None:
         reference = dt.datetime(2026, 1, 1, HR_RESULT_START)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_new_years_day_before_end(self):
+    def test_new_years_day_before_end(self) -> None:
         reference = dt.datetime(2026, 1, 1, HR_RESULT_END)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_new_years_day_after_end(self):
+    def test_new_years_day_after_end(self) -> None:
         reference = dt.datetime(2026, 1, 1, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_day_after_new_years_day(self):
+    def test_day_after_new_years_day(self) -> None:
         reference = dt.datetime(2026, 1, 2)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_sat_after_new_years_day_before_start(self):
+    def test_sat_after_new_years_day_before_start(self) -> None:
         reference = dt.datetime(2026, 1, 3, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 1, HR_RESULT_END) # NY
         self.assertEqual(result, expected)
 
-    def test_sat_after_new_years_day_after_start(self):
+    def test_sat_after_new_years_day_after_start(self) -> None:
         reference = dt.datetime(2026, 1, 3, HR_RESULT_START)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 3, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_sat_after_new_years_day_before_end(self):
+    def test_sat_after_new_years_day_before_end(self) -> None:
         reference = dt.datetime(2026, 1, 3, HR_RESULT_END)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 3, HR_RESULT_END)
         self.assertEqual(result, expected)
 
-    def test_sat_after_new_years_day_after_end(self):
+    def test_sat_after_new_years_day_after_end(self) -> None:
         reference = dt.datetime(2026, 1, 3, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
         expected = dt.datetime(2026, 1, 3, HR_RESULT_END)
@@ -324,7 +324,7 @@ class TestMaxParkrunsInYear(unittest.TestCase):
         (2023, 54, "52 Saturdays and both special dates on weekdays"),
         (2024, 54, "Leap year with 52 Saturdays and both special dates on weekdays"),
     ])
-    def test_max_parkruns_in_year(self, year: int, expected: int, description: str):
+    def test_max_parkruns_in_year(self, year: int, expected: int, description: str) -> None:
         got: int = max_parkruns_in_year(year)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
@@ -334,7 +334,7 @@ class TestMaxParkrunsInYear(unittest.TestCase):
         (dt.date(2026, 12, 24), 52, "Before Christmas Day"),
         (dt.date(2026, 12, 25), 53, "Including Christmas Day"),
     ])
-    def test_max_parkruns_in_year_to_date(self, end_date: dt.date, expected: int, description: str):
+    def test_max_parkruns_in_year_to_date(self, end_date: dt.date, expected: int, description: str) -> None:
         got: int = max_parkruns_in_year(end_date.year, end_date=end_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
@@ -342,7 +342,7 @@ class TestMaxParkrunsInYear(unittest.TestCase):
         (dt.date(2025, 1, 1), 0, "Before the requested year"),
         (dt.date(2028, 1, 1), 54, "After the requested year"),
     ])
-    def test_end_date_outside_requested_year(self, end_date: dt.date, expected: int, description: str):
+    def test_end_date_outside_requested_year(self, end_date: dt.date, expected: int, description: str) -> None:
         got: int = max_parkruns_in_year(2026, end_date=end_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
@@ -355,7 +355,7 @@ class TestMaxParkrunsInYear(unittest.TestCase):
         (dt.date(2026, 12, 26), 1, "From last Saturday"),
         (dt.date(2026, 12, 27), 0, "After last Saturday"),
     ])
-    def test_max_parkruns_in_year_from_date(self, start_date: dt.date, expected: int, description: str):
+    def test_max_parkruns_in_year_from_date(self, start_date: dt.date, expected: int, description: str) -> None:
         got: int = max_parkruns_in_year(start_date.year, start_date=start_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
@@ -368,7 +368,7 @@ class TestMaxParkrunsInYear(unittest.TestCase):
         (dt.date(2026, 6, 1), dt.date(2026, 5, 1), 0, "Start after end"),
         (dt.date(2027, 1, 1), None, 0, "Start after the requested year"),
     ])
-    def test_max_parkruns_in_year_between_dates(self, start_date: dt.date, end_date: dt.date | None, expected: int, description: str):
+    def test_max_parkruns_in_year_between_dates(self, start_date: dt.date, end_date: dt.date | None, expected: int, description: str) -> None:
         got: int = max_parkruns_in_year(2026, start_date, end_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
@@ -381,7 +381,7 @@ class TestActivityGraph(unittest.TestCase):
         (2024, 12, 2025, 12, 13),
         (2024, 12, 2025, 1, 2),
     ])
-    def test_num_months(self, start_year: int, start_month: int, end_year: int, end_month: int, expected: int):
+    def test_num_months(self, start_year: int, start_month: int, end_year: int, end_month: int, expected: int) -> None:
         self.assertEqual(_get_num_months(dt.date(start_year, start_month, 1), dt.date(end_year, end_month, 1)), expected)
 
 class TestMyStrToBool(unittest.TestCase):
@@ -423,7 +423,7 @@ class TestMyStrToBool(unittest.TestCase):
         ("0", False, False),
         ("0", True, False),
     ))
-    def test_absent(self, value: str | None, default: bool, expected: bool):
+    def test_absent(self, value: str | None, default: bool, expected: bool) -> None:
 
         # Set the value in the environment
         if value is None:
@@ -463,7 +463,7 @@ class TestProjectedAgeRange(unittest.TestCase):
         expected_min_age: int,
         expected_max_age: int,
         description: str,
-    ):
+    ) -> None:
         got_min_age, got_max_age = projected_age_range(
             start_min_age,
             start_max_age,
@@ -479,7 +479,7 @@ class TestPeriodicTable(unittest.TestCase):
         ("  Spaced Name ", "spaced name"),
         ("Émile Ölström", "emile olstrom"),
     ])
-    def test_normalise(self, name: str, expected: str):
+    def test_normalise(self, name: str, expected: str) -> None:
         self.assertEqual(normalise(name), expected)
 
     @parameterized.expand([
@@ -498,7 +498,7 @@ class TestPeriodicTable(unittest.TestCase):
         ("Xe", "Exmoor", True),
         ("Xe", "Oxmoor", False),
     ])
-    def test_can_spell(self, element: str, location_name: str, expected: bool):
+    def test_can_spell(self, element: str, location_name: str, expected: bool) -> None:
         self.assertEqual(can_spell(element, location_name), expected)
 
     @parameterized.expand([
@@ -513,7 +513,7 @@ class TestPeriodicTable(unittest.TestCase):
         ("chain of moves", ["B", "Be", "Br"], ["Bere", "Bee", "Bay"], {"Br": "Bere", "Be": "Bee", "B": "Bay"}),
         ("unassignable left out", ["H", "He"], ["Heath", "Hill", "Hall"], {"He": "Heath", "H": "Hill"}),
     ])
-    def test_best_assignment(self, _description: str, elements: list[str], location_names: list[str], expected: dict[str, str]):
+    def test_best_assignment(self, _description: str, elements: list[str], location_names: list[str], expected: dict[str, str]) -> None:
         self.assertEqual(best_assignment(elements, location_names), expected)
 
     @staticmethod
@@ -533,7 +533,7 @@ class TestPeriodicTable(unittest.TestCase):
 
         return search(0, frozenset())
 
-    def test_best_assignment_random(self):
+    def test_best_assignment_random(self) -> None:
         rng = random.Random(0)
         elements = ["A", "Ab", "Ac", "B", "Ba", "Bc", "C", "Ca", "Cb"]
         for _ in range(200):
@@ -554,7 +554,7 @@ class TestPeriodicTable(unittest.TestCase):
                 after = set(best_assignment(elements, location_names[:i + 1]).values())
                 self.assertLessEqual(before, after, f"{location_names[:i + 1]}")
 
-    def test_elements_by_rarity(self):
+    def test_elements_by_rarity(self) -> None:
         events = [
             make_event(1, "Hope"),
             make_event(2, "Hill"),
@@ -570,7 +570,7 @@ class TestPeriodicTable(unittest.TestCase):
         # Junior events are ignored and ties keep the order of ELEMENTS
         self.assertEqual(result, [element for element in ELEMENTS if element not in {"H", "He", "Ho"}] + ["He", "Ho", "H"])
 
-    def test_periodic_table_achieved(self):
+    def test_periodic_table_achieved(self) -> None:
         heath = make_event(1, "Heath")
         hill = make_event(2, "Hill")
         park = make_event(3, "Park")
@@ -588,7 +588,7 @@ class TestPeriodicTable(unittest.TestCase):
         with patch("parkrun.tables.achievements.periodic_table.elements_by_rarity", return_value=["H", "He"]):
             self.assertEqual(periodic_table_achieved(runner), {"He": results[3], "H": results[1]})
 
-    def test_periodic_table_achieved_no_results(self):
+    def test_periodic_table_achieved_no_results(self) -> None:
         runner = make_runner()
         with patch("parkrun.tables.achievements.periodic_table.elements_by_rarity", return_value=["H", "He"]):
             self.assertEqual(periodic_table_achieved(runner), {})
@@ -614,7 +614,7 @@ class TestEvent(unittest.TestCase):
             },
         }
 
-    def test_from_dict(self):
+    def test_from_dict(self) -> None:
         event = Event.from_dict(self.make_event_dict(97), self.COUNTRIES)
         self.assertEqual(event.id_, 7)
         self.assertEqual(event.name, "Fake Park")
@@ -622,13 +622,13 @@ class TestEvent(unittest.TestCase):
         self.assertEqual(event.country.id_, 97)
         self.assertTrue(event.is_adult())
 
-    def test_from_dict_coordinates_are_long_lat(self):
+    def test_from_dict_coordinates_are_long_lat(self) -> None:
         # GeoJSON coordinates are [longitude, latitude]
         event = Event.from_dict(self.make_event_dict(97), self.COUNTRIES)
         self.assertEqual(event.lat, 52.5)
         self.assertEqual(event.long, -1.25)
 
-    def test_from_dict_unknown_country(self):
+    def test_from_dict_unknown_country(self) -> None:
         event = Event.from_dict(self.make_event_dict(12345), self.COUNTRIES)
         self.assertEqual(event.country.id_, 0)
 
@@ -650,7 +650,7 @@ class TestVoronoi(unittest.TestCase):
         ("northern", 40, 20, 60),
         ("many", 100, -60, 70),
     ])
-    def test_each_point_in_nearest_locations_cell(self, _, num_locations: int, min_lat: float, max_lat: float):
+    def test_each_point_in_nearest_locations_cell(self, _: str, num_locations: int, min_lat: float, max_lat: float) -> None:
         rng = np.random.default_rng(0)
         locations = np.column_stack([
             rng.uniform(min_lat, max_lat, num_locations),
@@ -680,7 +680,7 @@ class TestVoronoi(unittest.TestCase):
         ("north", 90),
         ("south", -90),
     ])
-    def test_pole_cell_one_ring_across_map(self, _, pole: float):
+    def test_pole_cell_one_ring_across_map(self, _: str, pole: float) -> None:
         rng = np.random.default_rng(0)
         locations = np.column_stack([rng.uniform(-60, 60, 20), rng.uniform(-180, 180, 20)])
         cells = voronoi_cells([(lat, long) for lat, long in locations])
@@ -695,7 +695,7 @@ class TestVoronoi(unittest.TestCase):
         self.assertLessEqual(min(longs_at_pole), -180)
         self.assertGreaterEqual(max(longs_at_pole), 180)
 
-    def test_layer_shares_cell_between_events_at_same_location(self):
+    def test_layer_shares_cell_between_events_at_same_location(self) -> None:
         events = [
             make_event(i, lat=lat, long=long)
             for i, (lat, long) in enumerate([(0, 0), (0, 0), (50, 10), (-30, 100), (10, -120)])
@@ -705,14 +705,14 @@ class TestVoronoi(unittest.TestCase):
         features = cast(list[dict[str, dict[str, str]]], layer.data["features"])
         self.assertEqual([feature["properties"]["colour"] for feature in features], ["0", "2", "3", "4"])
 
-    def test_layer_empty_with_too_few_locations(self):
+    def test_layer_empty_with_too_few_locations(self) -> None:
         events = [make_event(i, lat=i, long=i) for i in range(3)]
         with self.assertLogs("parkrun.maps.voronoi", "WARNING"):
             layer = voronoi_layer(events, lambda event: "red")
         self.assertEqual(layer.data["features"], [])
 
 class TestLatestUpdateMap(unittest.TestCase):
-    def test_colours_legend_and_popups(self):
+    def test_colours_legend_and_popups(self) -> None:
         event1 = make_event(1, "Park <1>", 51.0, 0.0)
         event2 = make_event(2, "Park 2", 52.0, 1.0)
         event_runners = {event1: [make_runner(name="Alice"), make_runner(name="Bob & co")], event2: [make_runner(name="Carol")]}
@@ -726,14 +726,14 @@ class TestLatestUpdateMap(unittest.TestCase):
         self.assertEqual(map_events.call_args.kwargs["legend"], {"<b>Park &lt;1&gt;</b>: Alice, Bob &amp; co": colour(event1), "<b>Park 2</b>: Carol": colour(event2)})
         self.assertEqual(popup_html(event1), "<b>Park &lt;1&gt;</b><br>Alice<br>Bob &amp; co")
 
-    def test_no_events_no_map(self):
+    def test_no_events_no_map(self) -> None:
         with patch("parkrun.maps.latest_update_map.map_events") as map_events:
             latest_update_map({}, dt.date(2026, 10, 17))
         map_events.assert_not_called()
 
 class TestLonDoneMap(unittest.TestCase):
     @override
-    def setUp(self):
+    def setUp(self) -> None:
         # One from each list, plus a junior and an unrelated event that should be left off
         self.lon_done: Event = make_event(1, "Bushy Park")
         self.lon_done_plus: Event = make_event(2, "Gunpowder")
@@ -742,7 +742,7 @@ class TestLonDoneMap(unittest.TestCase):
         self.other: Event = make_event(5, "Not In London")
         self.events: list[Event] = [self.lon_done, self.lon_done_plus, self.lon_done_plus_plus, self.junior, self.other]
 
-    def run_map(self, runner_ids: list[int], runner: Runner | None = None) -> Any:
+    def run_map(self, runner_ids: list[int], runner: Runner | None = None) -> _Call:
         with (
             patch("parkrun.maps.londone_map.fetch_events", return_value=self.events),
             patch("parkrun.maps.londone_map.fetch_runner_results", return_value=runner),
@@ -753,7 +753,7 @@ class TestLonDoneMap(unittest.TestCase):
         map_events.assert_called_once()
         return map_events.call_args
 
-    def test_one_runner(self):
+    def test_one_runner(self) -> None:
         runner = make_runner([make_result(self.lon_done_plus), make_result(self.lon_done_plus), make_result(self.other)], name="Alice & co")
         events, _, colour, popup_html, voronoi, legend = self.run_map([1], runner).args
         self.assertEqual(list(events), [self.lon_done, self.lon_done_plus, self.lon_done_plus_plus])
@@ -763,26 +763,26 @@ class TestLonDoneMap(unittest.TestCase):
         self.assertEqual(popup_html(self.lon_done_plus), "<b>Gunpowder</b><br>LonDone+<br>Done 2 times")
         self.assertEqual(legend, {html.escape(runner.format_identity()): "green", "LonDone": "red", "LonDone+": "orange", "LonDone++": "purple"})
 
-    def test_done_once(self):
+    def test_done_once(self) -> None:
         runner = make_runner([make_result(self.lon_done)])
         _, _, colour, popup_html, _, _ = self.run_map([1], runner).args
         self.assertEqual(colour(self.lon_done), "green")
         self.assertEqual(popup_html(self.lon_done), "<b>Bushy Park</b><br>LonDone<br>Done 1 time")
 
-    def test_no_runners(self):
+    def test_no_runners(self) -> None:
         events, _, colour, popup_html, _, legend = self.run_map([]).args
         self.assertEqual([colour(event) for event in events], ["red", "orange", "purple"])
         self.assertEqual(popup_html(self.lon_done_plus_plus), "<b>Black Park</b><br>LonDone++")
         self.assertEqual(legend, {"LonDone": "red", "LonDone+": "orange", "LonDone++": "purple"})
 
-    def test_multiple_runners_error(self):
+    def test_multiple_runners_error(self) -> None:
         with patch("parkrun.maps.londone_map.fetch_runner_results") as fetch_runner_results, self.assertRaises(ValueError):
             londone_map([1, 2])
         fetch_runner_results.assert_not_called()
 
 class TestRunnerStatsEventInfo(unittest.TestCase):
     @override
-    def setUp(self):
+    def setUp(self) -> None:
         self.event_a: Event = make_event(1, "Alpha")
         self.event_b: Event = make_event(2, "Beta")
         self.event_results: dict[tuple[str, dt.date], EventResult] = {
@@ -807,15 +807,15 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
         with patch("parkrun.tables.runner_stats.fetch_event_result", side_effect=self.fake_fetch_event_result):
             return format_events(results, extra)
 
-    def test_no_extra(self):
+    def test_no_extra(self) -> None:
         self.assertEqual(format_events([make_result(self.event_a), make_result(self.event_b, dt.date(2026, 4, 4))]), "2026-04-04 Beta; 2026-04-11 Alpha")
 
-    def test_age_category_per_result(self):
+    def test_age_category_per_result(self) -> None:
         runner = make_runner()
         results = [make_result(self.event_a), make_result(self.event_b, dt.date(2026, 4, 4))]
         self.assertEqual(self.format(results, lambda result: age_category_at(runner, result)), "2026-04-04 Beta when SM30-34; 2026-04-11 Alpha when VM35-39")
 
-    def test_age_category_unknown(self):
+    def test_age_category_unknown(self) -> None:
         runner = make_runner()
         # Not in the event results, and an event result that can't be fetched
         not_there = make_result(self.event_a)
@@ -823,16 +823,16 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
         unfetchable = make_result(make_event(3, "Gamma"))
         self.assertEqual(self.format([not_there, unfetchable], lambda result: age_category_at(runner, result)), "2026-04-11 Alpha; 2026-04-11 Gamma")
 
-    def test_no_age_category(self):
+    def test_no_age_category(self) -> None:
         runner = make_runner()
         runner.number = 4
         self.assertEqual(self.format([make_result(self.event_a)], lambda result: age_category_at(runner, result)), "2026-04-11 Alpha")
 
-    def test_num_finishers(self):
+    def test_num_finishers(self) -> None:
         results = [make_result(self.event_a), make_result(self.event_b, dt.date(2026, 4, 4)), make_result(make_event(3, "Gamma"))]
         self.assertEqual(self.format(results, num_finishers_at), "2026-04-04 Beta of 10; 2026-04-11 Alpha of 3; 2026-04-11 Gamma")
 
-    def test_discontinued(self):
+    def test_discontinued(self) -> None:
         with patch("parkrun.tables.runner_stats.fetch_event_result", side_effect=ValueError("Event discontinued")):
             self.assertIsNone(num_finishers_at(make_result()))
 
@@ -854,7 +854,7 @@ class TestTablePrinter(unittest.TestCase):
         (20, [5, 6], [5, 6]),
         (None, [5, 6], [5, 6]),
     ])
-    def test_calc_col_widths(self, max_width: int | None, widths: list[Any], expected: list[int]):
+    def test_calc_col_widths(self, max_width: int | None, widths: list[Any], expected: list[int]) -> None:
         self.assertEqual(TablePrinter.calc_col_widths(widths, max_width), expected)
         if any(isinstance(w, str) for w in widths):
             self.assertEqual(sum(expected) + 3 * len(expected) + 1, max_width)
@@ -873,29 +873,29 @@ class TestTablePrinter(unittest.TestCase):
         (None, [0, 5]),
         (None, [5, "100%"]),
     ])
-    def test_calc_col_widths_invalid(self, max_width: int | None, widths: list[Any]):
+    def test_calc_col_widths_invalid(self, max_width: int | None, widths: list[Any]) -> None:
         with self.assertRaises(ValueError):
             TablePrinter.calc_col_widths(widths, max_width)
 
     @parameterized.expand([([],), (ROWS,)])
-    def test_incremental_matches_whole_table(self, rows: list[list[Any]]):
+    def test_incremental_matches_whole_table(self, rows: list[list[Any]]) -> None:
         widths = TablePrinter.calc_col_widths([w for _, w in self.COLUMNS], 40)
         expected = Texttable().set_cols_width(widths).header([h for h, _ in self.COLUMNS]).add_rows(rows, header=False).draw()
         self.assertEqual(self.draw(rows, True), expected + "\n")
 
     @parameterized.expand([([],), (ROWS,)])
-    def test_all_at_once_fits_contents(self, rows: list[list[Any]]):
+    def test_all_at_once_fits_contents(self, rows: list[list[Any]]) -> None:
         expected = Texttable(40).header([h for h, _ in self.COLUMNS]).add_rows(rows, header=False).draw()
         self.assertEqual(self.draw(rows, False), expected + "\n")
 
-    def test_incremental_prints_as_it_goes(self):
+    def test_incremental_prints_as_it_goes(self) -> None:
         out = io.StringIO()
         table = TablePrinter(self.COLUMNS, 40, file=out)
         self.assertIn("Name", out.getvalue())
         table.add_row(self.ROWS[0])
         self.assertIn("Fakeville", out.getvalue())
 
-    def test_all_at_once_prints_at_finish(self):
+    def test_all_at_once_prints_at_finish(self) -> None:
         out = io.StringIO()
         table = TablePrinter([("Name", 5), ("Count", "100%")], 40, False, file=out)
         table.add_row(["A", 1])
@@ -903,30 +903,30 @@ class TestTablePrinter(unittest.TestCase):
         table.finish()
         self.assertIn("A", out.getvalue())
 
-    def test_incremental_percentage_without_max_width(self):
+    def test_incremental_percentage_without_max_width(self) -> None:
         with self.assertRaises(ValueError):
             TablePrinter([("Name", "100%"), ("Count", 5)], None, file=io.StringIO())
 
-    def test_incremental_fixed_widths_without_max_width(self):
+    def test_incremental_fixed_widths_without_max_width(self) -> None:
         out = io.StringIO()
         with TablePrinter([("Name", 50), ("Count", 50)], None, file=out) as table:
             table.add_row(["A", 1])
         expected = Texttable().set_cols_width([50, 50]).header(["Name", "Count"]).add_rows([["A", 1]], header=False).draw()
         self.assertEqual(out.getvalue(), expected + "\n")
 
-    def test_all_at_once_without_max_width(self):
+    def test_all_at_once_without_max_width(self) -> None:
         out = io.StringIO()
         with TablePrinter([("Name", 5), ("Count", "100%")], None, False, file=out) as table:
             table.add_row(["A " * 50, 1])
         expected = Texttable().header(["Name", "Count"]).add_rows([["A " * 50, 1]], header=False).draw()
         self.assertEqual(out.getvalue(), expected + "\n")
 
-    def test_wrong_row_length(self):
+    def test_wrong_row_length(self) -> None:
         table = TablePrinter(self.COLUMNS, 40, file=io.StringIO())
         with self.assertRaises(ValueError):
             table.add_row(["A", 1])
 
-    def test_finished(self):
+    def test_finished(self) -> None:
         table = TablePrinter(self.COLUMNS, 40, file=io.StringIO())
         table.finish()
         with self.assertRaises(RuntimeError):
@@ -934,7 +934,7 @@ class TestTablePrinter(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             table.finish()
 
-    def test_exception_does_not_finish(self):
+    def test_exception_does_not_finish(self) -> None:
         out = io.StringIO()
         with self.assertRaises(KeyError), TablePrinter(self.COLUMNS, 40, False, file=out) as table:
             table.add_row(self.ROWS[0])
@@ -949,7 +949,7 @@ class TestDistanceKm(unittest.TestCase):
         ("pole to pole", (90, 0, -90, 0), 20015.09),
         ("antipodes", (10, 20, -10, -160), 20015.09),
     ])
-    def test_distance_km(self, _description: str, points: tuple[float, float, float, float], expected: float):
+    def test_distance_km(self, _description: str, points: tuple[float, float, float, float], expected: float) -> None:
         self.assertAlmostEqual(distance_km(*points), expected, places=1)
 
 class TestPeriodicTableAddition(unittest.TestCase):
@@ -959,7 +959,7 @@ class TestPeriodicTableAddition(unittest.TestCase):
     def random_location_names(rng: random.Random) -> list[str]:
         return list(dict.fromkeys("".join(rng.choice("abc") for _ in range(rng.randint(1, 4))).capitalize() for _ in range(rng.randint(1, 7))))
 
-    def test_best_assignment_extend(self):
+    def test_best_assignment_extend(self) -> None:
         rng = random.Random(0)
         for _ in range(200):
             location_names = self.random_location_names(rng)
@@ -980,10 +980,10 @@ class TestPeriodicTableAddition(unittest.TestCase):
         ("cannot spell", ["H"], {}, "Park", None),
         ("free element preferred to moving", ["H", "He", "Ho"], {"H": "Hill"}, "Hoe", ("He", [("Hoe", "He")])),
     ])
-    def test_addition(self, _description: str, elements: list[str], assignment: dict[str, str], new_location_name: str, expected: tuple[str, list[tuple[str, str]]] | None):
+    def test_addition(self, _description: str, elements: list[str], assignment: dict[str, str], new_location_name: str, expected: tuple[str, list[tuple[str, str]]] | None) -> None:
         self.assertEqual(addition(elements, assignment, new_location_name), expected)
 
-    def test_addition_matches_best_assignment(self):
+    def test_addition_matches_best_assignment(self) -> None:
         rng = random.Random(0)
         for _ in range(200):
             location_names = self.random_location_names(rng)
@@ -1006,7 +1006,7 @@ class TestPeriodicTableAddition(unittest.TestCase):
                 self.assertEqual(set(after) - set(before), {element}, description)
                 self.assertEqual({e: location_name for location_name, e in location_to_element.items()}, after, description)
 
-    def test_periodic_table_addition(self):
+    def test_periodic_table_addition(self) -> None:
         runner = make_runner([make_result(make_event(1, "Heath"))])
         with patch("parkrun.tables.achievements.periodic_table.elements_by_rarity", return_value=["H", "He"]):
             addition_func = periodic_table_addition(runner)
@@ -1019,12 +1019,12 @@ class TestPeriodicTableAddition(unittest.TestCase):
         ("one move", [("Teddington", "Te"), ("Tring", "Tb")], "takes Te, Tring moves to Tb"),
         ("two moves", [("Bay", "B"), ("Bee", "Be"), ("Bere", "Br")], "takes B, Bee moves to Be, Bere moves to Br"),
     ])
-    def test_format_periodic_table_moves(self, _description: str, moves: list[tuple[str, str]], expected: str):
+    def test_format_periodic_table_moves(self, _description: str, moves: list[tuple[str, str]], expected: str) -> None:
         self.assertEqual(format_periodic_table_moves(moves), expected)
 
 class TestNextEvent(unittest.TestCase):
     @override
-    def setUp(self):
+    def setUp(self) -> None:
         self.home: Event = make_event(1, "Apple", 0, 0)
         self.away: Event = make_event(2, "Orchard", 0, 1)
         self.events: list[Event] = [self.home, self.away, make_event(3, "Orchard juniors", 0, 0.5, series=2)]
@@ -1034,14 +1034,14 @@ class TestNextEvent(unittest.TestCase):
         ("lat long with spaces", " -12 , 34.5 ", Origin("-12.0, 34.5", -12.0, 34.5)),
         ("event name", "orchard", Origin("Orchard", 0, 1, make_event(2, "Orchard", 0, 1))),
     ])
-    def test_parse_origin(self, _description: str, origin: str, expected: Origin):
+    def test_parse_origin(self, _description: str, origin: str, expected: Origin) -> None:
         self.assertEqual(parse_origin(origin, self.events), expected)
 
-    def test_parse_origin_suggests_close_matches(self):
+    def test_parse_origin_suggests_close_matches(self) -> None:
         with self.assertRaisesRegex(ValueError, "did you mean 'Orchard'"):
             parse_origin("Orchrd", self.events)
 
-    def test_parse_origin_out_of_range(self):
+    def test_parse_origin_out_of_range(self) -> None:
         with self.assertRaises(ValueError):
             parse_origin("91,0", self.events)
 
@@ -1052,24 +1052,24 @@ class TestNextEvent(unittest.TestCase):
         ):
             return resolve_origin(runner)
 
-    def test_resolve_origin_most_common(self):
+    def test_resolve_origin_most_common(self) -> None:
         gone = make_event(0, "Gone (discontinued)")
         runner = make_runner([make_result(self.away), make_result(gone), make_result(gone), make_result(self.home), make_result(self.home)])
         self.assertEqual(self.resolve(runner).event, self.home)
 
-    def test_resolve_origin_tie_most_recent(self):
+    def test_resolve_origin_tie_most_recent(self) -> None:
         runner = make_runner([make_result(self.away), make_result(self.home), make_result(self.home), make_result(self.away)])
         self.assertEqual(self.resolve(runner).event, self.away)
 
-    def test_resolve_origin_setting(self):
+    def test_resolve_origin_setting(self) -> None:
         runner = make_runner([make_result(self.home)])
         self.assertEqual(self.resolve(runner, "Orchard").event, self.away)
 
-    def test_resolve_origin_no_results(self):
+    def test_resolve_origin_no_results(self) -> None:
         with self.assertRaises(ValueError):
             self.resolve(make_runner())
 
-    def test_new_event_distances(self):
+    def test_new_event_distances(self) -> None:
         far = make_event(4, "Far", 0, 3)
         self.events.insert(0, far)
         runner = make_runner([make_result(self.home)])
@@ -1079,7 +1079,7 @@ class TestNextEvent(unittest.TestCase):
         self.assertEqual(list(distances), [self.away, far])
         self.assertAlmostEqual(distances[self.away], 111.19, places=1)
 
-    def test_next_event_needs_one_runner(self):
+    def test_next_event_needs_one_runner(self) -> None:
         with patch("parkrun.tables.achievements.next_event.fetch_runner_results") as fetch_runner_results:
             for runner_ids in ([], [1, 2]):
                 with self.assertRaisesRegex(ValueError, "exactly one parkrunner"):
@@ -1088,7 +1088,7 @@ class TestNextEvent(unittest.TestCase):
 
     def run_command(
         self,
-        command: Any,
+        command: Callable[[list[int], dt.date, dt.date], None],
         events: list[Event],
         runner: Runner,
         map_target: str,
@@ -1096,7 +1096,7 @@ class TestNextEvent(unittest.TestCase):
         limit: int | None = None,
         achievements: list[str] | None = None,
         parts: list[str] | None = None,
-    ) -> tuple[str, Any]:
+    ) -> tuple[str, _Call]:
         """
         Run the command on the runner with the given events and settings,
         returning what it printed and the call to its map function.
@@ -1132,7 +1132,7 @@ class TestNextEvent(unittest.TestCase):
         runner = make_runner([make_result(gone), make_result(self.home), make_result(self.home)])
         return events, runner, brean_bay, bushy_park, ash
 
-    def test_next_event(self):
+    def test_next_event(self) -> None:
         events, runner, brean_bay, bushy_park, ash = self.next_event_setup()
 
         out, call = self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", ["B"], limit=2)
@@ -1150,7 +1150,7 @@ class TestNextEvent(unittest.TestCase):
         self.assertIn("Bushy Park", out)
         self.assertNotIn("Ash", out)
 
-    def test_next_event_filtered(self):
+    def test_next_event_filtered(self) -> None:
         events, runner, brean_bay, bushy_park, _ = self.next_event_setup()
 
         out, call = self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", ["B"], achievements=["periodic TABLE", "bay watch"])
@@ -1165,14 +1165,14 @@ class TestNextEvent(unittest.TestCase):
         self.assertIn("towards Periodic Table, Bay Watch", out)
         self.assertNotIn("Alphabet", out)
 
-    def test_next_event_periodic_table_moves(self):
+    def test_next_event_periodic_table_moves(self) -> None:
         heath = make_event(1, "Heath", 0, 0)
         hill = make_event(2, "Hill", 0, 1)
         runner = make_runner([make_result(heath)])
         _, call = self.run_command(next_event, [heath, hill], runner, "parkrun.tables.achievements.next_event.next_event_map", ["H", "He"], achievements=["Periodic Table"])
         self.assertEqual(call.args[1], {hill: ["Periodic Table (He: takes H, Heath moves to He)"]})
 
-    def test_next_event_unknown_achievement(self):
+    def test_next_event_unknown_achievement(self) -> None:
         events, runner, _, _, _ = self.next_event_setup()
         with self.assertRaisesRegex(ValueError, "did you mean 'Alphabet'"):
             self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=["Alphabett"])
@@ -1185,7 +1185,7 @@ class TestNextEvent(unittest.TestCase):
         runner = make_runner([make_result(self.home)])
         return events, runner, brook, bridge, cedar
 
-    def test_next_event_parts(self):
+    def test_next_event_parts(self) -> None:
         events, runner, brook, bridge, _ = self.alphabet_setup()
 
         out, call = self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=["alphabet"], parts=["b", "A"], limit=1)
@@ -1200,7 +1200,7 @@ class TestNextEvent(unittest.TestCase):
         self.assertNotIn("Brook", out)
         self.assertNotIn("Cedar", out)
 
-    def test_next_event_parts_periodic_table(self):
+    def test_next_event_parts_periodic_table(self) -> None:
         heath = make_event(1, "Heath", 0, 0)
         hill = make_event(2, "Hill", 0, 1)
         hoe = make_event(3, "Hoe", 0, 2)
@@ -1216,25 +1216,25 @@ class TestNextEvent(unittest.TestCase):
         ("none", None),
         ("two", ["Alphabet", "Bay Watch"]),
     ])
-    def test_next_event_parts_need_one_achievement(self, _description: str, achievements: list[str] | None):
+    def test_next_event_parts_need_one_achievement(self, _description: str, achievements: list[str] | None) -> None:
         events, runner, _, _, _ = self.alphabet_setup()
         with self.assertRaisesRegex(ValueError, "--part needs exactly one --achievement"):
             self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=achievements, parts=["B"])
 
-    def test_next_event_unknown_part(self):
+    def test_next_event_unknown_part(self) -> None:
         events, runner, _, _, _ = self.alphabet_setup()
         with self.assertRaisesRegex(ValueError, "Unknown Compass Club part 'Norht', did you mean 'North'"):
             self.run_command(next_event, events, runner, "parkrun.tables.achievements.next_event.next_event_map", achievements=["Compass Club"], parts=["Norht"])
 
 class TestNextEventMap(unittest.TestCase):
     @override
-    def setUp(self):
+    def setUp(self) -> None:
         self.home: Event = make_event(1, "Home <1>", 0, 0)
         self.new: Event = make_event(2, "New & Co", 0, 1)
         self.other: Event = make_event(4, "Other", 0, 3)
         self.origin: Origin = Origin.from_event(self.home)
 
-    def test_next_event_map(self):
+    def test_next_event_map(self) -> None:
         with patch("parkrun.maps.next_event_map.map_events") as map_events:
             next_event_map(self.origin, {self.new: ["Alphabet (N)"], self.other: []})
         events, _ = map_events.call_args.args
@@ -1248,7 +1248,7 @@ class TestNextEventMap(unittest.TestCase):
         self.assertEqual(popup_html(self.new), "<b>New &amp; Co</b><br>111 km from Home &lt;1&gt;<br>Alphabet (N)")
         self.assertEqual(popup_html(self.other), "<b>Other</b><br>334 km from Home &lt;1&gt;<br>New location only")
 
-    def test_next_event_map_origin_coordinates(self):
+    def test_next_event_map_origin_coordinates(self) -> None:
         origin = Origin("1.0, 2.0", 1.0, 2.0)
         with patch("parkrun.maps.next_event_map.map_events") as map_events:
             next_event_map(origin, {self.new: ["Alphabet (N)"]})

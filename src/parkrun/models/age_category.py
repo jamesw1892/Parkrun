@@ -24,7 +24,7 @@ MIN_AGE: int = 0
 MAX_AGE: int = 100
 
 class AgeCategory:
-    def __init__(self, string: str):
+    def __init__(self, string: str) -> None:
         self.string: str = string
         self.age_group: str = string[0]
         self.gender: str = string[1]

@@ -12,7 +12,7 @@ class Country:
         id_: int,
         url: str | None,
         bounds: list[int],
-    ):
+    ) -> None:
         self.id_: int = id_
         self.url: str | None = url
         self.bounds: list[int] = bounds

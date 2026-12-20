@@ -19,7 +19,7 @@ class EventRunnerResult:
         groups: str,
         achievement: str,
         time: Time,
-    ):
+    ) -> None:
         self.position: Position = position
         self.name: str = name
         self.id_: int = id_

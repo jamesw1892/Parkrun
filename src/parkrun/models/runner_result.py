@@ -21,7 +21,7 @@ class RunnerResult:
         time: Time,
         age_grade: AgeGrade,
         pb: PB,
-    ):
+    ) -> None:
         self.location: Event = location
         self.date: dt.date = date
         self.run_number: int = run_number

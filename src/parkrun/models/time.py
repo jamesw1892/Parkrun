@@ -11,7 +11,7 @@ class Time:
     string is formatted H:MM:SS or MM:SS or 'x day[s], H:MM:SS' (only if not
     from a single run, e.g. total run time).
     """
-    def __init__(self, string: str, timedelta: dt.timedelta):
+    def __init__(self, string: str, timedelta: dt.timedelta) -> None:
         self.string: str = string
         self.timedelta: dt.timedelta = timedelta
 

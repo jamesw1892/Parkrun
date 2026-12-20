@@ -3,7 +3,7 @@ from __future__ import annotations
 
 # TODO: Extend bool to inherit all its operations?
 class PB:
-    def __init__(self, is_pb: bool):
+    def __init__(self, is_pb: bool) -> None:
         self.is_pb: bool = is_pb
 
     @staticmethod

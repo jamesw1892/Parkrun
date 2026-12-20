@@ -109,7 +109,7 @@ class RunnerAchievement(NamedTuple):
     achieved: set[Any]
     part: Callable[[Event], tuple[Any, str] | None]
 
-    def describe(self, event: Event, part: Any, detail: str) -> str:
+    def describe(self, event: Event, part: object, detail: str) -> str:
         """
         Describe the progress an event makes, e.g. "Alphabet (B)" or
         "Periodic Table (Tb: takes Te, Tring moves to Tb)".

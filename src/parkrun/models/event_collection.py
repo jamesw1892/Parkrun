@@ -6,7 +6,7 @@ from parkrun.models.event import Event
 
 
 class EventCollection:
-    def __init__(self, events: dict[str, dict[str, Any]]):
+    def __init__(self, events: dict[str, dict[str, Any]]) -> None:
         self._countries: CountryCollection = CountryCollection(events)
         self.events_by_id: dict[int, Event] = {}
         self.event_ids_by_name: dict[str, int] = {}

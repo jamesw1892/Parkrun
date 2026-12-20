@@ -16,7 +16,7 @@ class Event:
         long: float,
         country: Country,
         series: int
-    ):
+    ) -> None:
         self.id_: int = id_
         self.name: str = name
         self.url_name: str = url_name

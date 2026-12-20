@@ -52,7 +52,7 @@ command_funcs: dict[str, Callable[[list[int], dt.date, dt.date], None]] = {
 # Commands that show no parkrunners when none are given, rather than those in env
 MAPS_WITHOUT_ENV_DEFAULT: set[str] = {"map", "londone_map"}
 
-def cli():
+def cli() -> None:
 
     parser = argparse.ArgumentParser(
         description="Print statistic tables or show graphs or maps about parkrun results. The first positional argument must be the table, graph or map to show and all subsequent positional arguments must be the parkrunners to show, as integer parkrunner IDs or names from the environment variables. If no parkrunner IDs are given, use all environment variables starting with PARKRUNNER_ (e.g. those in the .env file), except for map and londone_map which then show no parkrunners (londone_map takes at most one)."

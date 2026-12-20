@@ -19,7 +19,7 @@ from parkrun.models.runner import Runner
 from parkrun.models.runner_result import RunnerResult
 
 
-def _format_thing_count(thing: Any, count: int) -> str:
+def _format_thing_count(thing: object, count: int) -> str:
     return f"{thing} ({count})"
 
 def most_common_things_runner(

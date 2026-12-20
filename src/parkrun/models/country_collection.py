@@ -5,7 +5,7 @@ from parkrun.models.country import Country
 
 
 class CountryCollection:
-    def __init__(self, countries: dict[str, dict[str, Any]]):
+    def __init__(self, countries: dict[str, dict[str, Any]]) -> None:
         self.countries_by_id: dict[int, Country] = {}
         for id_str, country in countries["countries"].items():
             id_: int = int(id_str)

@@ -22,7 +22,7 @@ class Runner:
         results: list[RunnerResult],
         start_date: dt.date,
         end_date: dt.date
-    ):
+    ) -> None:
         """
         Assume results in descending order of date. Only stores results
         between start_date and end_date, but most_recent_age_category could be

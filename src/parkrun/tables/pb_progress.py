@@ -22,7 +22,7 @@ def s(n: int) -> str:
     """
     return "" if n == 1 else "s"
 
-def pb_progress(runner_ids: list[int], start_date: dt.date, end_date: dt.date):
+def pb_progress(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table with the dates each parkrunner improved their PB along with
     details about that parkrun and how much progress was made over how long.

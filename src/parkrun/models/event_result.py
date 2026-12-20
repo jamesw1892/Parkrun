@@ -14,7 +14,7 @@ class EventResult:
         event_runner_results: list[EventRunnerResult],
         num_finishers: int,
         #event_volunteer_results: list[EventVolunteerResult], # TODO
-    ):
+    ) -> None:
         """
         num_finishers includes finishers whose position was never claimed, who
         aren't in event_runner_results.

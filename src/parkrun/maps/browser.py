@@ -25,7 +25,7 @@ def show_in_browser(html: str) -> None:
     served: bool = False
 
     class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
+        def do_GET(self) -> None:
             nonlocal served
             if self.path != "/":
                 self.send_error(404)

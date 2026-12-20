@@ -48,31 +48,32 @@ line-length = 120
 
 [tool.ruff.lint]
 select = [
-    "E",    # pycodestyle errors: style problems such as bare except
-    "W",    # pycodestyle warnings: whitespace problems such as trailing whitespace
-    "F",    # Pyflakes: likely bugs such as unused imports or undefined names
-    "I",    # isort: import ordering
+    "ANN",  # flake8-annotations: missing type hints on function arguments and return values
     "B",    # flake8-bugbear: common bug patterns such as mutable default arguments
-    "UP",   # pyupgrade: use modern syntax for the requires-python version
     "C4",   # flake8-comprehensions: use literals and comprehensions over dict()/map() etc.
-    "SIM",  # flake8-simplify: code that can be written more simply
-    "RET",  # flake8-return: unnecessary else after return/break etc.
-    "PERF", # Perflint: performance anti-patterns such as loops that could be comprehensions
-    "PIE",  # flake8-pie: miscellaneous unnecessary code
-    "RUF",  # Ruff-specific rules such as mutable class attributes
-    "PLW",  # Pylint warnings: likely bugs such as __eq__ without __hash__
-    "PLE",  # Pylint errors: code that will fail at runtime
-    "PLC",  # Pylint conventions: such as imports outside the top level
-    "G",    # flake8-logging-format: use logger arguments rather than f-strings
-    "LOG",  # flake8-logging: logging mistakes such as using the root logger
-    "PYI",  # flake8-pyi: typing conventions such as returning Self from __enter__
-    "FURB", # refurb: modern idioms for the standard library
+    "E",    # pycodestyle errors: style problems such as bare except
+    "F",    # Pyflakes: likely bugs such as unused imports or undefined names
     "FLY",  # flynt: use f-strings rather than str.join on literals
-    "PGH",  # pygrep-hooks: such as blanket type: ignore comments
-    "ISC",  # flake8-implicit-str-concat: such as a missing comma in a list of strings
-    "RSE",  # flake8-raise: unnecessary parentheses when raising exceptions
-    "T10",  # flake8-debugger: leftover breakpoint() calls
+    "FURB", # refurb: modern idioms for the standard library
+    "G",    # flake8-logging-format: use logger arguments rather than f-strings
+    "I",    # isort: import ordering
     "ICN",  # flake8-import-conventions: conventional aliases such as datetime as dt
+    "ISC",  # flake8-implicit-str-concat: such as a missing comma in a list of strings
+    "LOG",  # flake8-logging: logging mistakes such as using the root logger
+    "PERF", # Perflint: performance anti-patterns such as loops that could be comprehensions
+    "PGH",  # pygrep-hooks: such as blanket type: ignore comments
+    "PIE",  # flake8-pie: miscellaneous unnecessary code
+    "PLC",  # Pylint conventions: such as imports outside the top level
+    "PLE",  # Pylint errors: code that will fail at runtime
+    "PLW",  # Pylint warnings: likely bugs such as __eq__ without __hash__
+    "PYI",  # flake8-pyi: typing conventions such as returning Self from __enter__
+    "RET",  # flake8-return: unnecessary else after return/break etc.
+    "RSE",  # flake8-raise: unnecessary parentheses when raising exceptions
+    "RUF",  # Ruff-specific rules such as mutable class attributes
+    "SIM",  # flake8-simplify: code that can be written more simply
+    "T10",  # flake8-debugger: leftover breakpoint() calls
+    "UP",   # pyupgrade: use modern syntax for the requires-python version
+    "W",    # pycodestyle warnings: whitespace problems such as trailing whitespace
 ]
 ignore = [
     "E501",  # line-too-long: long lines (e.g. help strings) are deliberate
