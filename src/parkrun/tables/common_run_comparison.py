@@ -3,7 +3,7 @@ Print a table allowing side-by-side comparisons of the runs that all given
 parkrunners did together.
 """
 
-import datetime
+import datetime as dt
 from collections.abc import Iterable
 from functools import reduce
 
@@ -15,7 +15,7 @@ from parkrun.api.utils import date_description
 from parkrun.models.runner import Runner
 
 
-def common_run_comparison(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def common_run_comparison(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table allowing side-by-side comparisons of the runs that all given
     parkrunners did together.

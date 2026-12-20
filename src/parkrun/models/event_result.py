@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from typing import override
 
 from parkrun.models.event import Event
@@ -10,7 +10,7 @@ class EventResult:
         self,
         event: Event,
         event_number: int,
-        date: datetime.date,
+        date: dt.date,
         event_runner_results: list[EventRunnerResult],
         num_finishers: int,
         #event_volunteer_results: list[EventVolunteerResult], # TODO
@@ -22,7 +22,7 @@ class EventResult:
 
         self.event: Event = event
         self.event_number: int = event_number
-        self.date: datetime.date = date
+        self.date: dt.date = date
         self.event_runner_results: list[EventRunnerResult] = event_runner_results
         self.num_finishers: int = num_finishers
         #event_volunteer_results: list[EventVolunteerResult] = event_volunteer_results

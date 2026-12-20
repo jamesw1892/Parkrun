@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import html
 from collections.abc import Iterable
 from itertools import cycle
@@ -21,8 +21,8 @@ NO_RUNNERS_COLOUR: str = "blue"
 
 def event_map(
     runner_ids: list[int],
-    start_date: datetime.date = datetime.date.min,
-    end_date: datetime.date = datetime.date.max,
+    start_date: dt.date = dt.date.min,
+    end_date: dt.date = dt.date.max,
     only_adult: bool = True,
     voronoi: bool = True,
 ) -> None:

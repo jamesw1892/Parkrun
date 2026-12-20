@@ -4,7 +4,7 @@ parkrunners of choice.
 """
 
 import argparse
-import datetime
+import datetime as dt
 import logging
 from collections.abc import Callable
 
@@ -29,7 +29,7 @@ from parkrun.tables.most_common import (
 from parkrun.tables.pb_progress import pb_progress
 from parkrun.tables.runner_stats import runner_stats
 
-command_funcs: dict[str, Callable[[list[int], datetime.date, datetime.date], None]] = {
+command_funcs: dict[str, Callable[[list[int], dt.date, dt.date], None]] = {
     "activity": activity_graph,
     "age_grades": age_grade_graph,
     "times": time_graph,
@@ -60,8 +60,8 @@ def cli():
 
     parser.add_argument("command", choices=command_funcs.keys(), help="The table, graph or map to show")
     parser.add_argument("runner", type=lambda arg: int(arg) if arg.isnumeric() else arg, nargs="*", help="Parkrunners to analyse. If none are given, use all environment variables starting with PARKRUNNER_ (e.g. those in the .env file), except for map and londone_map which then show no parkrunners (londone_map takes at most one). For each integer, use that as the parkrunner's ID. For each string, use the environment variable PARKRUNNER_<argument>.")
-    parser.add_argument("-s", "--start", type=datetime.date.fromisoformat, nargs="?", default=datetime.date.min, help="Date to start from, in any format accepted by datetime.date.fromisoformat, defaulting to forever")
-    parser.add_argument("-e", "--end", type=datetime.date.fromisoformat, nargs="?", default=datetime.date.max, help="Date to end at, in any format accepted by datetime.date.fromisoformat, defaulting to forever")
+    parser.add_argument("-s", "--start", type=dt.date.fromisoformat, nargs="?", default=dt.date.min, help="Date to start from, in any format accepted by datetime.date.fromisoformat, defaulting to forever")
+    parser.add_argument("-e", "--end", type=dt.date.fromisoformat, nargs="?", default=dt.date.max, help="Date to end at, in any format accepted by datetime.date.fromisoformat, defaulting to forever")
     parser.add_argument("--cache-force-valid", action=argparse.BooleanOptionalAction, help="Force existing cache to be used even if out of date. This overrides the CACHE_FORCE_VALID environment variable, if it was set. This can be useful if you know it's up to date, but the current time is in the window where it's not certain results have come out yet so keeps refreshing.")
     parser.add_argument("--cache-force-invalid", action=argparse.BooleanOptionalAction, help="Force cache to be updated even if existing up to date cache exists. This overrides the CACHE_FORCE_INVALID environment variable, if it was set. This can be useful if results came out outside the window where it thinks they should have.")
     parser.add_argument("--table-max-width", type=int, help="The maximum number of characters wide that tables to be printed should be so they fit in your terminal. This overrides the TABLE_MAX_WIDTH environment variable, if it was set.")

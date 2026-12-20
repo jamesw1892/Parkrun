@@ -1,7 +1,7 @@
 # Imports functions to call by uncommenting them
 # pyright: reportUnusedImport=false
 
-import datetime
+import datetime as dt
 import os
 
 from dotenv import load_dotenv
@@ -33,8 +33,8 @@ try:
         get_parkrunner_id("PARKRUNNER_ME"),
         get_parkrunner_id("PARKRUNNER_DARREN_WOOD"),
     ]
-    start_date: datetime.date = datetime.date(2025, 1, 1)
-    end_date: datetime.date = datetime.date(2026, 1, 1)
+    start_date: dt.date = dt.date(2025, 1, 1)
+    end_date: dt.date = dt.date(2026, 1, 1)
 
     # Graphs
     from parkrun.graphs.activity import activity_graph

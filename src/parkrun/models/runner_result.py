@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 from typing import override
 
 from parkrun.models.age_grade import AgeGrade
@@ -15,7 +15,7 @@ class RunnerResult:
     def __init__(
         self,
         location: Event,
-        date: datetime.date,
+        date: dt.date,
         run_number: int,
         position: Position,
         time: Time,
@@ -23,7 +23,7 @@ class RunnerResult:
         pb: PB,
     ):
         self.location: Event = location
-        self.date: datetime.date = date
+        self.date: dt.date = date
         self.run_number: int = run_number
         self.position: Position = position
         self.time: Time = time
@@ -48,7 +48,7 @@ class RunnerResult:
 
         return RunnerResult(
             all_events.get_event_by_name(table_row[0]),
-            datetime.datetime.strptime(table_row[1], "%d/%m/%Y").date(),
+            dt.datetime.strptime(table_row[1], "%d/%m/%Y").date(),
             int(table_row[2]),
             Position(table_row[3]),
             Time.from_string(table_row[4]),

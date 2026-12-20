@@ -3,7 +3,7 @@ Print a table with information about each time each parkrunner improved their PB
 side-by-side.
 """
 
-import datetime
+import datetime as dt
 
 from texttable import Texttable
 
@@ -22,12 +22,12 @@ def s(n: int) -> str:
     """
     return "" if n == 1 else "s"
 
-def pb_progress(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date):
+def pb_progress(runner_ids: list[int], start_date: dt.date, end_date: dt.date):
     """
     Print a table with the dates each parkrunner improved their PB along with
     details about that parkrun and how much progress was made over how long.
     """
-    today: datetime.date = datetime.date.today()
+    today: dt.date = dt.date.today()
     num_runners: int = len(runner_ids)
 
     runners: list[Runner] = [fetch_runner_results(runner_id, start_date, end_date) for runner_id in runner_ids]
@@ -38,7 +38,7 @@ def pb_progress(runner_ids: list[int], start_date: datetime.date, end_date: date
     # date is a string with details about the improvement. If they didn't
     # improve, it is an empty string. These lists will become the rows of the
     # output table.
-    dates_and_times: dict[datetime.date, list[str]] = {}
+    dates_and_times: dict[dt.date, list[str]] = {}
 
     weeks_ago: list[int] = []
     num_runs_ago: list[int] = []

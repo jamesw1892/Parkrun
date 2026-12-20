@@ -1,7 +1,7 @@
 import math
 from collections.abc import Sequence
 from types import TracebackType
-from typing import Any, TextIO
+from typing import Any, Self, TextIO
 
 from texttable import Texttable
 
@@ -76,7 +76,7 @@ class TablePrinter:
         header_text, self._header_bottom_border = self._table.reset().header(self._headers).draw().rsplit("\n", 1)
         self._print(header_text)
 
-    def __enter__(self) -> "TablePrinter":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:

@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 
 from matplotlib.ticker import PercentFormatter
 
@@ -7,8 +7,8 @@ from parkrun.graphs.utils import results_graph
 
 def age_grade_graph(
         runner_ids: list[int],
-        start_date: datetime.date = datetime.date.min,
-          end_date: datetime.date = datetime.date.max,
+        start_date: dt.date = dt.date.min,
+          end_date: dt.date = dt.date.max,
     ) -> None:
     """
     Display a MatPlotLib line graph of the age grades of the parkrunners

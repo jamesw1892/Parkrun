@@ -1,4 +1,4 @@
-from collections.abc import Generator
+from collections.abc import Iterator
 from typing import Any, override
 
 from parkrun.models.country import Country
@@ -17,7 +17,7 @@ class CountryCollection:
     def get_default(self) -> Country:
         return self.countries_by_id[0]
 
-    def __iter__(self) -> Generator[Country, None, None]:
+    def __iter__(self) -> Iterator[Country]:
         yield from self.countries_by_id.values()
 
     @override

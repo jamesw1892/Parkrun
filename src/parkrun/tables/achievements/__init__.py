@@ -3,7 +3,7 @@ Print a table with a side-by-side comparison of achievement progress by each
 parkrunner.
 """
 
-import datetime
+import datetime as dt
 import re
 import string
 from collections.abc import Callable
@@ -219,10 +219,10 @@ def _calc_achievements() -> tuple[tuple[str, Callable[[Runner], dict[Any, Runner
     # Calculate all strings of the form MM-DD for all days in a (leap) year for use
     # in the Calendar Bingo achievement
     ALL_DAYS_OF_YEAR: list[str] = []
-    current = datetime.date(2000, 1, 1)
+    current = dt.date(2000, 1, 1)
     while current.year == 2000:
         ALL_DAYS_OF_YEAR.append(current.strftime("%m-%d"))
-        current += datetime.timedelta(days=1)
+        current += dt.timedelta(days=1)
 
     return (
         *((name, each_location(event_func), ticklist, format_result) for name, event_func, ticklist, format_result in location_achievements()),
@@ -255,7 +255,7 @@ def runner_to_achievement_progress(runner: Runner, runner_func: Callable[[Runner
         for part in ticklist
     )
 
-def achievements(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def achievements(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table with a side-by-side comparison of achievement progress by each
     parkrunner.

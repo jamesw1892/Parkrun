@@ -1,9 +1,9 @@
 from collections.abc import Callable, Iterable, Sequence
 from typing import Any, Literal, Self
 
-_Align = Literal["l", "c", "r"]
-_VAlign = Literal["t", "m", "b"]
-_DType = Literal["a", "t", "f", "e", "i", "b"] | Callable[[Any], str]
+type _Align = Literal["l", "c", "r"]
+type _VAlign = Literal["t", "m", "b"]
+type _DType = Literal["a", "t", "f", "e", "i", "b"] | Callable[[Any], str]
 
 class ArraySizeError(Exception):
     msg: str

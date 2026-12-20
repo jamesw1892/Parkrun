@@ -61,6 +61,18 @@ select = [
     "PIE",  # flake8-pie: miscellaneous unnecessary code
     "RUF",  # Ruff-specific rules such as mutable class attributes
     "PLW",  # Pylint warnings: likely bugs such as __eq__ without __hash__
+    "PLE",  # Pylint errors: code that will fail at runtime
+    "PLC",  # Pylint conventions: such as imports outside the top level
+    "G",    # flake8-logging-format: use logger arguments rather than f-strings
+    "LOG",  # flake8-logging: logging mistakes such as using the root logger
+    "PYI",  # flake8-pyi: typing conventions such as returning Self from __enter__
+    "FURB", # refurb: modern idioms for the standard library
+    "FLY",  # flynt: use f-strings rather than str.join on literals
+    "PGH",  # pygrep-hooks: such as blanket type: ignore comments
+    "ISC",  # flake8-implicit-str-concat: such as a missing comma in a list of strings
+    "RSE",  # flake8-raise: unnecessary parentheses when raising exceptions
+    "T10",  # flake8-debugger: leftover breakpoint() calls
+    "ICN",  # flake8-import-conventions: conventional aliases such as datetime as dt
 ]
 ignore = [
     "E501",  # line-too-long: long lines (e.g. help strings) are deliberate

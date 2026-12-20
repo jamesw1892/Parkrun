@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from collections import Counter, defaultdict
 from functools import cached_property
 from typing import override
@@ -20,8 +20,8 @@ class Runner:
         name: str,
         most_recent_age_category: AgeCategory | None,
         results: list[RunnerResult],
-        start_date: datetime.date,
-        end_date: datetime.date
+        start_date: dt.date,
+        end_date: dt.date
     ):
         """
         Assume results in descending order of date. Only stores results
@@ -33,8 +33,8 @@ class Runner:
         self.name: str = name
         self.most_recent_age_category: AgeCategory | None = most_recent_age_category
         self.results: list[RunnerResult] = results
-        self.start_date: datetime.date = start_date
-        self.end_date: datetime.date = end_date
+        self.start_date: dt.date = start_date
+        self.end_date: dt.date = end_date
 
         # Calculated stats
         # TODO: Move these to different function?
@@ -44,7 +44,7 @@ class Runner:
         self.first_result: RunnerResult | None = results[-1] if len(results) > 0 else None
         self.latest_result: RunnerResult | None = results[0] if len(results) > 0 else None
 
-        self.total_run_time: Time = Time.from_timedelta(sum((result.time.timedelta for result in results), start=datetime.timedelta()))
+        self.total_run_time: Time = Time.from_timedelta(sum((result.time.timedelta for result in results), start=dt.timedelta()))
         self.average_run_time: Time = Time.from_timedelta(self.total_run_time.timedelta / max(len(results), 1))
         # total_seconds: int = round(ans.total_seconds())
         # mins, secs = divmod(total_seconds, 60)
@@ -89,8 +89,8 @@ class Runner:
         if len(self.results) == 0:
             return 0.0
 
-        start_date: datetime.date = self.results[-1].date
-        end_date  : datetime.date = self.results[ 0].date
+        start_date: dt.date = self.results[-1].date
+        end_date  : dt.date = self.results[ 0].date
         weeks: int = (end_date - start_date).days // 7 + 1
 
         return len(self.results) / weeks
@@ -109,7 +109,7 @@ class Runner:
         return (len(self.results) - self.most_runs_per_country_count) / len(self.results)
 
     @cached_property
-    def streak(self) -> tuple[int, datetime.date, datetime.date]:
+    def streak(self) -> tuple[int, dt.date, dt.date]:
         """
         The number of consecutive parkruns that the runner has done, where the
         most recent parkrun to date must be the last in this streak. Therefore,
@@ -122,8 +122,8 @@ class Runner:
         but these do not make sense when the streak is 0.
         """
 
-        target_parkrun_date: datetime.date = most_recent_parkrun().date()
-        end: datetime.date = target_parkrun_date
+        target_parkrun_date: dt.date = most_recent_parkrun().date()
+        end: dt.date = target_parkrun_date
         _streak: int = 0
         index: int = 0
 
@@ -132,12 +132,12 @@ class Runner:
             _streak += 1
             index += 1
 
-        start: datetime.date = self.results[index - 1].date if 0 <= index - 1 < len(self.results) else end
+        start: dt.date = self.results[index - 1].date if 0 <= index - 1 < len(self.results) else end
 
         return _streak, start, end
 
     @cached_property
-    def floating_streak(self) -> tuple[int, list[tuple[datetime.date, datetime.date]]]:
+    def floating_streak(self) -> tuple[int, list[tuple[dt.date, dt.date]]]:
         """
         The number of consecutive parkruns that the runner has done, not
         necessarily ending with the most recent parkrun to date. The first
@@ -146,7 +146,7 @@ class Runner:
         """
 
         longest_streak: int = 0
-        stretches: list[tuple[datetime.date, datetime.date]] = []
+        stretches: list[tuple[dt.date, dt.date]] = []
 
         if len(self.results) == 0:
             return longest_streak, stretches
@@ -154,8 +154,8 @@ class Runner:
         # Go through parkruns from most recent to oldest and initialise the
         # first streak as the most recent parkrun they did
         current_streak: int = 1
-        target_parkrun_date: datetime.date = parkrun_before(self.results[0].date)
-        current_end: datetime.date = self.results[0].date
+        target_parkrun_date: dt.date = parkrun_before(self.results[0].date)
+        current_end: dt.date = self.results[0].date
 
         for index, result in enumerate(self.results[1:], 1):
 
@@ -166,7 +166,7 @@ class Runner:
 
                 # Save the streak starting at the previous parkrun that the
                 # runner ran
-                start: datetime.date = self.results[index - 1].date
+                start: dt.date = self.results[index - 1].date
                 if current_streak > longest_streak:
                     longest_streak = current_streak
                     stretches = [(start, current_end)]
@@ -188,7 +188,7 @@ class Runner:
         return longest_streak, stretches
 
     @cached_property
-    def tourist_streak(self) -> tuple[int, datetime.date, datetime.date]:
+    def tourist_streak(self) -> tuple[int, dt.date, dt.date]:
         """
         The number of consecutive parkruns that the runner has done (can miss
         weeks) at locations not ran before. The most recent parkrun that
@@ -201,14 +201,14 @@ class Runner:
         """
 
         if len(self.results) == 0:
-            today: datetime.date = datetime.date.today()
+            today: dt.date = dt.date.today()
             return 0, today, today
 
         _streak: int = 0
-        end: datetime.date = self.results[0].date
+        end: dt.date = self.results[0].date
         for index in range(len(self.results)):
             if self.locations_counter[self.results[index].location] != 1:
-                start: datetime.date = self.results[index - 1].date if index > 0 else end
+                start: dt.date = self.results[index - 1].date if index > 0 else end
                 break
             _streak += 1
         else:
@@ -216,7 +216,7 @@ class Runner:
         return _streak, start, end
 
     @cached_property
-    def tourist_streak2(self) -> tuple[int, datetime.date, datetime.date]:
+    def tourist_streak2(self) -> tuple[int, dt.date, dt.date]:
         """
         The number of consecutive parkruns that the runner has done (can miss
         weeks) in unique locations to each other (but could have been ran before
@@ -231,18 +231,18 @@ class Runner:
         """
 
         if len(self.results) == 0:
-            today: datetime.date = datetime.date.today()
+            today: dt.date = dt.date.today()
             return 0, today, today
 
         locations: set[str] = set()
-        end: datetime.date = self.results[0].date
+        end: dt.date = self.results[0].date
 
         for index, result in enumerate(self.results):
             if result.location.name in locations:
 
                 # This is never out of range because the first element is never
                 # already in the set
-                start: datetime.date = self.results[index - 1].date
+                start: dt.date = self.results[index - 1].date
                 break
 
             locations.add(result.location.name)
@@ -252,7 +252,7 @@ class Runner:
         return len(locations), start, end
 
     @cached_property
-    def floating_tourist_streak(self) -> tuple[int, list[tuple[datetime.date, datetime.date]]]:
+    def floating_tourist_streak(self) -> tuple[int, list[tuple[dt.date, dt.date]]]:
         """
         The number of consecutive parkruns that the runner has done (can miss
         weeks) at locations not ran before. The streak can have occurred at any
@@ -264,10 +264,10 @@ class Runner:
         """
 
         longest_streak: int = 0
-        stretches: list[tuple[datetime.date, datetime.date]] = []
+        stretches: list[tuple[dt.date, dt.date]] = []
 
         locations_done_so_far: set[int] = set()
-        start: datetime.date | None = None
+        start: dt.date | None = None
         current_streak: int = 0
 
         # Go through in reverse order (chronological order)
@@ -276,7 +276,7 @@ class Runner:
 
             if result.location.id_ in locations_done_so_far:
                 if start is not None:
-                    end: datetime.date = self.results[index + 1].date
+                    end: dt.date = self.results[index + 1].date
                     if current_streak > longest_streak:
                         longest_streak = current_streak
                         stretches = [(start, end)]
@@ -303,7 +303,7 @@ class Runner:
         return longest_streak, stretches
 
     @cached_property
-    def floating_tourist_streak2(self) -> tuple[int, list[tuple[datetime.date, datetime.date]]]:
+    def floating_tourist_streak2(self) -> tuple[int, list[tuple[dt.date, dt.date]]]:
         """
         The number of consecutive parkruns that the runner has done (can miss
         weeks) in unique locations to each other (but could have been ran before
@@ -316,7 +316,7 @@ class Runner:
         """
 
         longest_streak: int = 0
-        stretches: list[tuple[datetime.date, datetime.date]] = []
+        stretches: list[tuple[dt.date, dt.date]] = []
 
         if len(self.results) == 0:
             return longest_streak, stretches
@@ -330,8 +330,8 @@ class Runner:
 
                 # Save the streak starting at the previous parkrun that the
                 # runner ran
-                start: datetime.date = self.results[index - 1].date
-                end: datetime.date = self.results[streak_end_index].date
+                start: dt.date = self.results[index - 1].date
+                end: dt.date = self.results[streak_end_index].date
                 if len(current_locations) > longest_streak:
                     longest_streak = len(current_locations)
                     stretches = [(start, end)]
@@ -446,7 +446,7 @@ class Runner:
             self.most_recent_age_category.min_age,
             self.most_recent_age_category.max_age,
             self.latest_result.date,
-            datetime.date.today()
+            dt.date.today()
         )
 
         return AgeCategory(f"{self.most_recent_age_category.age_group}{self.most_recent_age_category.gender}{min_age}-{max_age}")

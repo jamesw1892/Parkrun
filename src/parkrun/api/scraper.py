@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import json
 import logging
 import time
@@ -52,7 +52,7 @@ session.mount("https://", HTTPAdapter(max_retries=Retry(
     retry_after_max=60,
 )))
 
-last_query: datetime.datetime = datetime.datetime.min
+last_query: dt.datetime = dt.datetime.min
 
 @cache
 def fetch(url: str, type_name: str, file_name: str, is_cache_valid_forever: bool, err_msg_404: str | None = None) -> str:
@@ -73,15 +73,15 @@ def fetch(url: str, type_name: str, file_name: str, is_cache_valid_forever: bool
     # Sleep if hitting the website too frequently
     global last_query  # noqa: PLW0603 - module-level rate limiting state
     wait_secs: float = (
-        datetime.timedelta(seconds=parkrun.get_min_secs_between_queries()) - \
-        (datetime.datetime.now() - last_query)
+        dt.timedelta(seconds=parkrun.get_min_secs_between_queries()) - \
+        (dt.datetime.now() - last_query)
     ).total_seconds()
 
     if wait_secs > 0:
         logger.debug("Rate limiting for %f seconds...", wait_secs)
         time.sleep(wait_secs)
 
-    last_query = datetime.datetime.now()
+    last_query = dt.datetime.now()
 
     # Otherwise, try to fetch from the URL
     try:
@@ -173,7 +173,7 @@ def fetch_countries() -> CountryCollection:
 @cache
 def fetch_event_result(
     location_name: str,
-    event_date: datetime.date,
+    event_date: dt.date,
 ) -> EventResult:
     """
     Return an EventResult object containing all results at the given location
@@ -207,9 +207,9 @@ def fetch_event_result(
     # Extract date
     date_text: str = find_tag(info_h3, "span", "format-date").text.strip()
     try:
-        date: datetime.date = datetime.datetime.strptime(date_text, "%Y-%m-%d").date()
+        date: dt.date = dt.datetime.strptime(date_text, "%Y-%m-%d").date()
     except ValueError: # TODO: What if US format?
-        date = datetime.datetime.strptime(date_text, "%d/%m/%Y").date()
+        date = dt.datetime.strptime(date_text, "%d/%m/%Y").date()
 
     # Extract run number
     event_number: int = int(info_h3.find_all("span")[2].text.strip().removeprefix("#"))

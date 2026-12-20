@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import html
 from itertools import cycle
 
@@ -12,7 +12,7 @@ from parkrun.models.runner import Runner
 EVENT_COLOURS: list[str] = [str(colour) for colour in TABLEAU_COLORS.values()]
 
 
-def latest_update_map(event_runners: dict[Event, list[Runner]], date: datetime.date) -> None:
+def latest_update_map(event_runners: dict[Event, list[Runner]], date: dt.date) -> None:
     """
     Display a map in the browser of the events that the given parkrunners did
     on the given date, each in its own colour, with a legend saying which

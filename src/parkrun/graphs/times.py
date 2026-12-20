@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 
 from matplotlib.ticker import FuncFormatter
 
@@ -13,8 +13,8 @@ def _format_time(seconds: float, _: int | None) -> str:
 
 def time_graph(
         runner_ids: list[int],
-        start_date: datetime.date = datetime.date.min,
-          end_date: datetime.date = datetime.date.max,
+        start_date: dt.date = dt.date.min,
+          end_date: dt.date = dt.date.max,
     ) -> None:
     """
     Display a MatPlotLib line graph of the finish times of the parkrunners

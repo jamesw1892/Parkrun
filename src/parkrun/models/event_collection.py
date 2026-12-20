@@ -1,4 +1,4 @@
-from collections.abc import Generator
+from collections.abc import Iterator
 from typing import Any, override
 
 from parkrun.models.country_collection import CountryCollection
@@ -27,7 +27,7 @@ class EventCollection:
     def get_event_by_id(self, id_: int) -> Event | None:
         return self.events_by_id.get(id_)
 
-    def __iter__(self) -> Generator[Event, None, None]:
+    def __iter__(self) -> Iterator[Event]:
         yield from self.events_by_id.values()
 
     @override

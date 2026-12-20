@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from collections.abc import Callable
 
 import matplotlib.pyplot as plt
@@ -22,8 +22,8 @@ def show_graph(title: str) -> None:
 
 def results_graph(
         runner_ids: list[int],
-        start_date: datetime.date,
-          end_date: datetime.date,
+        start_date: dt.date,
+          end_date: dt.date,
         get_value: Callable[[RunnerResult], float | None],
         ylabel: str,
         yaxis_formatter: Formatter,
@@ -43,7 +43,7 @@ def results_graph(
     # different for each parkrunner but MatPlotLib will work it out.
     plt.clf()
     for runner in runners:
-        dates: list[datetime.date] = []
+        dates: list[dt.date] = []
         values: list[float] = []
         for result in runner.results:
             value: float | None = get_value(result)

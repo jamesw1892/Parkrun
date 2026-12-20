@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from functools import cache
 
 from bs4 import BeautifulSoup, Tag
@@ -13,8 +13,8 @@ from parkrun.models.runner_result import RunnerResult
 @cache
 def fetch_runner_results(
     number: int,
-    start_date: datetime.date = datetime.date.min,
-    end_date: datetime.date = datetime.date.max,
+    start_date: dt.date = dt.date.min,
+    end_date: dt.date = dt.date.max,
 ) -> Runner:
     """
     Return a Runner object containing each parkrun the parkrunner has completed

@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 from collections import Counter
 
 import matplotlib.pyplot as plt
@@ -14,14 +14,14 @@ from parkrun.graphs.utils import show_graph
 from parkrun.models.runner import Runner
 
 
-def _get_num_months(start_date: datetime.date, end_date: datetime.date) -> int:
+def _get_num_months(start_date: dt.date, end_date: dt.date) -> int:
     """Return the number of months between the given dates including both ends"""
     return (end_date.year - start_date.year) * 12 + end_date.month - start_date.month + 1
 
 def activity_graph(
         runner_ids: list[int],
-        start_date: datetime.date = datetime.date.min,
-          end_date: datetime.date = datetime.date.max,
+        start_date: dt.date = dt.date.min,
+          end_date: dt.date = dt.date.max,
     ) -> None:
     """
     Display a MatPlotLib line graph of the number of parkrun events the given
@@ -40,8 +40,8 @@ def activity_graph(
 
     # Calculate first and last date that any of the runners ran (assumes that
     # runner.results is sorted most recent first)
-    first_run_date: datetime.date = min(runner.results[-1].date for runner in runners_with_results)
-    last_run_date : datetime.date = max(runner.results[ 0].date for runner in runners_with_results)
+    first_run_date: dt.date = min(runner.results[-1].date for runner in runners_with_results)
+    last_run_date : dt.date = max(runner.results[ 0].date for runner in runners_with_results)
 
     # Count up the number of times each runner has ran in each month
     frequencies: list[Counter[str]] = [
@@ -71,7 +71,7 @@ def activity_graph(
 
         # Calculate the maximum number of parkruns that could have been run
         # this month, staying within first_run_date and last_run_date
-        date: datetime.date = min(last_run_date + datetime.timedelta(days=1), datetime.date(year, month, 1) + relativedelta(months=1))
+        date: dt.date = min(last_run_date + dt.timedelta(days=1), dt.date(year, month, 1) + relativedelta(months=1))
         num_parkruns: int = 0
         while True:
             date = parkrun_before(date)

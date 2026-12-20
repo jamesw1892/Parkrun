@@ -3,7 +3,7 @@ Print a table with a summary of the result of each given parkrunner that did the
 most recent parkrun between the given dates.
 """
 
-import datetime
+import datetime as dt
 from collections import defaultdict
 
 from parkrun import get_table_max_width
@@ -17,7 +17,7 @@ from parkrun.models.runner_result import RunnerResult
 from parkrun.tables.table_printer import TablePrinter
 
 
-def latest_update(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date, incremental: bool = True, show_map: bool = True) -> None:
+def latest_update(runner_ids: list[int], start_date: dt.date, end_date: dt.date, incremental: bool = True, show_map: bool = True) -> None:
     """
     Print a table with a summary of the result for each given parkrunner that
     did the most recent parkrun between the given dates. Parkrunners that did
@@ -31,11 +31,11 @@ def latest_update(runner_ids: list[int], start_date: datetime.date, end_date: da
 
     # We don't have results for parkruns in the future and consider all parkruns
     # before then - ignoring start_date
-    start_date = datetime.date.min
-    end_date = min(end_date, datetime.date.today())
+    start_date = dt.date.min
+    end_date = min(end_date, dt.date.today())
 
     # Get the most recent parkrun that occurred before the end date
-    most_recent_parkrun_date: datetime.date = most_recent_parkrun(datetime.datetime.combine(end_date, datetime.time(23, 59, 59))).date()
+    most_recent_parkrun_date: dt.date = most_recent_parkrun(dt.datetime.combine(end_date, dt.time(23, 59, 59))).date()
 
     print(f"Parkrunners who did the parkrun on {most_recent_parkrun_date}")
 

@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import math
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator
@@ -72,16 +72,16 @@ def most_common[T](counter: Counter[T]) -> tuple[list[T], int]:
 
     return (values, max_frequency)
 
-def date_description(start_date: datetime.date, end_date: datetime.date) -> str:
+def date_description(start_date: dt.date, end_date: dt.date) -> str:
     """
     Return a human-readable message describing the date range.
     """
 
-    if start_date == datetime.date.min:
-        if end_date == datetime.date.max:
+    if start_date == dt.date.min:
+        if end_date == dt.date.max:
             return "from all time"
         return f"up to {end_date}"
-    if end_date == datetime.date.max:
+    if end_date == dt.date.max:
         return f"since {start_date}"
     return f"between {start_date} and {end_date}"
 

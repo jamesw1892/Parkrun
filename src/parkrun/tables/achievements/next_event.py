@@ -3,7 +3,7 @@ Print a table of the nearest events a parkrunner hasn't done and the
 achievement progress each would make, then show them on a map.
 """
 
-import datetime
+import datetime as dt
 import difflib
 import re
 from collections import Counter
@@ -202,7 +202,7 @@ def location_progress(achievements: list[RunnerAchievement]) -> Callable[[Event]
 
     return progress
 
-def next_event(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def next_event(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table of the nearest events the one given parkrunner hasn't done
     between the given dates, with the progress each would make towards

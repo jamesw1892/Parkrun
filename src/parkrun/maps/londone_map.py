@@ -1,4 +1,4 @@
-import datetime
+import datetime as dt
 import html
 import logging
 
@@ -22,8 +22,8 @@ LISTS: list[tuple[str, list[str], str]] = [
 
 def londone_map(
     runner_ids: list[int],
-    start_date: datetime.date = datetime.date.min,
-    end_date: datetime.date = datetime.date.max,
+    start_date: dt.date = dt.date.min,
+    end_date: dt.date = dt.date.max,
     voronoi: bool = True,
 ) -> None:
     """
@@ -48,7 +48,7 @@ def londone_map(
             if name in events_by_name:
                 event_lists[events_by_name[name]] = (list_name, not_done_colour)
             else:
-                logger.warning(f"{list_name} event '{name}' isn't in the events list, so leaving it off the map")
+                logger.warning("%s event '%s' isn't in the events list, so leaving it off the map", list_name, name)
 
     def times_done(event: Event) -> int:
         return 0 if runner is None else runner.locations_counter[event]

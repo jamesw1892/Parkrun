@@ -1,7 +1,7 @@
 # unittest sets up instance variables in setUp rather than __init__
 # pyright: reportUninitializedInstanceVariable=false
 
-import datetime
+import datetime as dt
 import html
 import io
 import os
@@ -62,7 +62,7 @@ from parkrun.tables.table_printer import TablePrinter
 
 DUMMY_COUNTRY: Country = Country(0, "url", [0, 0, 0, 0])
 DUMMY_POSITION: Position = Position("1")
-DUMMY_TIME: Time = Time("00:00", datetime.timedelta())
+DUMMY_TIME: Time = Time("00:00", dt.timedelta())
 DUMMY_AGE_GRADE: AgeGrade = AgeGrade("50.00%")
 DUMMY_PB: PB = PB(False)
 DUMMY_AGE_CATEGORY: AgeCategory = AgeCategory("SM20-24")
@@ -77,9 +77,9 @@ def make_event(id_: int = 0, name: str | None = None, lat: float = 0.0, long: fl
     return Event(id_, name, name.lower().replace(" ", "-"), lat, long, country, series)
 
 DUMMY_EVENT: Event = make_event()
-DUMMY_DATE: datetime.date = datetime.date(2026, 4, 11)
+DUMMY_DATE: dt.date = dt.date(2026, 4, 11)
 
-def make_result(event: Event = DUMMY_EVENT, date: datetime.date = DUMMY_DATE, run_number: int = 0) -> RunnerResult:
+def make_result(event: Event = DUMMY_EVENT, date: dt.date = DUMMY_DATE, run_number: int = 0) -> RunnerResult:
     """
     Return a RunnerResult with dummy position, time, age grade and PB.
     """
@@ -90,45 +90,45 @@ def make_runner(results: list[RunnerResult] | None = None, name: str = "Name") -
     Return a Runner with the given results (most recent first) and no date
     limits.
     """
-    return Runner(1, name, DUMMY_AGE_CATEGORY, results or [], datetime.date.min, datetime.date.max)
+    return Runner(1, name, DUMMY_AGE_CATEGORY, results or [], dt.date.min, dt.date.max)
 
 class TestStreaks(unittest.TestCase):
     @parameterized.expand([
         ([], (0, [])),
-        ([datetime.date(2026, 4, 11)], (1, [(datetime.date(2026, 4, 11), datetime.date(2026, 4, 11))])),
-        ([datetime.date(2026, 4, 11), datetime.date(2026, 4, 4)], (2, [(datetime.date(2026, 4, 4), datetime.date(2026, 4, 11))])),
-        ([datetime.date(2026, 4, 11), datetime.date(2026, 3, 28)], (1, [(datetime.date(2026, 4, 11), datetime.date(2026, 4, 11)), (datetime.date(2026, 3, 28), datetime.date(2026, 3, 28))])),
-        ([datetime.date(2026, 4, 11), datetime.date(2026, 3, 28), datetime.date(2026, 3, 21)], (2, [(datetime.date(2026, 3, 21), datetime.date(2026, 3, 28))])),
-        ([datetime.date(2026, 4, 11), datetime.date(2026, 3, 28), datetime.date(2026, 3, 21), datetime.date(2026, 3, 7)], (2, [(datetime.date(2026, 3, 21), datetime.date(2026, 3, 28))])),
+        ([dt.date(2026, 4, 11)], (1, [(dt.date(2026, 4, 11), dt.date(2026, 4, 11))])),
+        ([dt.date(2026, 4, 11), dt.date(2026, 4, 4)], (2, [(dt.date(2026, 4, 4), dt.date(2026, 4, 11))])),
+        ([dt.date(2026, 4, 11), dt.date(2026, 3, 28)], (1, [(dt.date(2026, 4, 11), dt.date(2026, 4, 11)), (dt.date(2026, 3, 28), dt.date(2026, 3, 28))])),
+        ([dt.date(2026, 4, 11), dt.date(2026, 3, 28), dt.date(2026, 3, 21)], (2, [(dt.date(2026, 3, 21), dt.date(2026, 3, 28))])),
+        ([dt.date(2026, 4, 11), dt.date(2026, 3, 28), dt.date(2026, 3, 21), dt.date(2026, 3, 7)], (2, [(dt.date(2026, 3, 21), dt.date(2026, 3, 28))])),
     ])
-    def test_floating_streak(self, dates: list[datetime.date], expected: tuple[int, list[tuple[datetime.date, datetime.date]]]):
+    def test_floating_streak(self, dates: list[dt.date], expected: tuple[int, list[tuple[dt.date, dt.date]]]):
         runner = make_runner([make_result(date=date) for date in dates])
         self.assertEqual(runner.floating_streak, expected)
 
     @parameterized.expand([
         ([], (0, [])),
-        ([(1, datetime.date(2026, 4, 11))], (1, [(datetime.date(2026, 4, 11), datetime.date(2026, 4, 11))])),
-        ([(1, datetime.date(2026, 4, 11)), (2, datetime.date(2026, 4, 4))], (2, [(datetime.date(2026, 4, 4), datetime.date(2026, 4, 11))])),
-        ([(1, datetime.date(2026, 4, 11)), (2, datetime.date(2026, 3, 28))], (2, [(datetime.date(2026, 3, 28), datetime.date(2026, 4, 11))])),
-        ([(1, datetime.date(2026, 4, 11)), (1, datetime.date(2026, 3, 28))], (1, [(datetime.date(2026, 4, 11), datetime.date(2026, 4, 11)), (datetime.date(2026, 3, 28), datetime.date(2026, 3, 28))])),
-        ([(1, datetime.date(2026, 4, 11)), (2, datetime.date(2026, 4, 4)), (1, datetime.date(2026, 3, 28)), (3, datetime.date(2026, 3, 21))], (3, [(datetime.date(2026, 3, 21), datetime.date(2026, 4, 4))])),
-        ([(1, datetime.date(2026, 4, 11)), (2, datetime.date(2026, 4, 4)), (1, datetime.date(2026, 3, 28)), (2, datetime.date(2026, 3, 21))], (2, [(datetime.date(2026, 4, 4), datetime.date(2026, 4, 11)), (datetime.date(2026, 3, 28), datetime.date(2026, 4, 4)), (datetime.date(2026, 3, 21), datetime.date(2026, 3, 28))])),
+        ([(1, dt.date(2026, 4, 11))], (1, [(dt.date(2026, 4, 11), dt.date(2026, 4, 11))])),
+        ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 4, 4))], (2, [(dt.date(2026, 4, 4), dt.date(2026, 4, 11))])),
+        ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 3, 28))], (2, [(dt.date(2026, 3, 28), dt.date(2026, 4, 11))])),
+        ([(1, dt.date(2026, 4, 11)), (1, dt.date(2026, 3, 28))], (1, [(dt.date(2026, 4, 11), dt.date(2026, 4, 11)), (dt.date(2026, 3, 28), dt.date(2026, 3, 28))])),
+        ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (3, dt.date(2026, 3, 21))], (3, [(dt.date(2026, 3, 21), dt.date(2026, 4, 4))])),
+        ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (2, dt.date(2026, 3, 21))], (2, [(dt.date(2026, 4, 4), dt.date(2026, 4, 11)), (dt.date(2026, 3, 28), dt.date(2026, 4, 4)), (dt.date(2026, 3, 21), dt.date(2026, 3, 28))])),
     ])
-    def test_floating_tourist_streak2(self, results: list[tuple[int, datetime.date]], expected: tuple[int, list[tuple[datetime.date, datetime.date]]]):
+    def test_floating_tourist_streak2(self, results: list[tuple[int, dt.date]], expected: tuple[int, list[tuple[dt.date, dt.date]]]):
         runner = make_runner([make_result(make_event(loc_id), date) for loc_id, date in results])
         self.assertEqual(runner.floating_tourist_streak2, expected)
 
     @parameterized.expand([
         ([], (0, [])),
-        ([(1, datetime.date(2026, 4, 11))], (1, [(datetime.date(2026, 4, 11), datetime.date(2026, 4, 11))])),
-        ([(1, datetime.date(2026, 4, 11)), (2, datetime.date(2026, 4, 4))], (2, [(datetime.date(2026, 4, 4), datetime.date(2026, 4, 11))])),
-        ([(1, datetime.date(2026, 4, 11)), (2, datetime.date(2026, 3, 28))], (2, [(datetime.date(2026, 3, 28), datetime.date(2026, 4, 11))])),
-        ([(1, datetime.date(2026, 4, 11)), (1, datetime.date(2026, 3, 28))], (1, [(datetime.date(2026, 3, 28), datetime.date(2026, 3, 28))])),
-        ([(1, datetime.date(2026, 4, 11)), (2, datetime.date(2026, 4, 4)), (1, datetime.date(2026, 3, 28))], (2, [(datetime.date(2026, 3, 28), datetime.date(2026, 4, 4))])),
-        ([(4, datetime.date(2026, 4, 18)), (3, datetime.date(2026, 4, 4)), (1, datetime.date(2026, 3, 28)), (2, datetime.date(2026, 3, 21)), (1, datetime.date(2026, 3, 14))], (2, [(datetime.date(2026, 3, 14), datetime.date(2026, 3, 21)), (datetime.date(2026, 4, 4), datetime.date(2026, 4, 18))])),
-        ([(4, datetime.date(2026, 4, 25)), (3, datetime.date(2026, 4, 18)), (1, datetime.date(2026, 4, 11)), (5, datetime.date(2026, 4, 4)), (1, datetime.date(2026, 3, 28)), (2, datetime.date(2026, 3, 21)), (1, datetime.date(2026, 3, 14))], (2, [(datetime.date(2026, 3, 14), datetime.date(2026, 3, 21)), (datetime.date(2026, 4, 18), datetime.date(2026, 4, 25))])),
+        ([(1, dt.date(2026, 4, 11))], (1, [(dt.date(2026, 4, 11), dt.date(2026, 4, 11))])),
+        ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 4, 4))], (2, [(dt.date(2026, 4, 4), dt.date(2026, 4, 11))])),
+        ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 3, 28))], (2, [(dt.date(2026, 3, 28), dt.date(2026, 4, 11))])),
+        ([(1, dt.date(2026, 4, 11)), (1, dt.date(2026, 3, 28))], (1, [(dt.date(2026, 3, 28), dt.date(2026, 3, 28))])),
+        ([(1, dt.date(2026, 4, 11)), (2, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28))], (2, [(dt.date(2026, 3, 28), dt.date(2026, 4, 4))])),
+        ([(4, dt.date(2026, 4, 18)), (3, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (2, dt.date(2026, 3, 21)), (1, dt.date(2026, 3, 14))], (2, [(dt.date(2026, 3, 14), dt.date(2026, 3, 21)), (dt.date(2026, 4, 4), dt.date(2026, 4, 18))])),
+        ([(4, dt.date(2026, 4, 25)), (3, dt.date(2026, 4, 18)), (1, dt.date(2026, 4, 11)), (5, dt.date(2026, 4, 4)), (1, dt.date(2026, 3, 28)), (2, dt.date(2026, 3, 21)), (1, dt.date(2026, 3, 14))], (2, [(dt.date(2026, 3, 14), dt.date(2026, 3, 21)), (dt.date(2026, 4, 18), dt.date(2026, 4, 25))])),
     ])
-    def test_floating_tourist_streak(self, results: list[tuple[int, datetime.date]], expected: tuple[int, list[tuple[datetime.date, datetime.date]]]):
+    def test_floating_tourist_streak(self, results: list[tuple[int, dt.date]], expected: tuple[int, list[tuple[dt.date, dt.date]]]):
         runner = make_runner([make_result(make_event(loc_id), date) for loc_id, date in results])
         self.assertEqual(runner.floating_tourist_streak, expected)
 
@@ -167,153 +167,153 @@ class TestCIndex(unittest.TestCase):
 class TestMostRecentParkrun(unittest.TestCase):
 
     def test_today_is_saturday_before_start(self):
-        reference = datetime.datetime(2025, 8, 16, HR_RESULT_START - 1, 59)  # Saturday
+        reference = dt.datetime(2025, 8, 16, HR_RESULT_START - 1, 59)  # Saturday
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 8, 9, HR_RESULT_END)
+        expected = dt.datetime(2025, 8, 9, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_today_is_saturday_after_start(self):
-        reference = datetime.datetime(2025, 8, 16, HR_RESULT_START)  # Saturday
+        reference = dt.datetime(2025, 8, 16, HR_RESULT_START)  # Saturday
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 8, 16, HR_RESULT_END)
+        expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_today_is_saturday_before_end(self):
-        reference = datetime.datetime(2025, 8, 16, HR_RESULT_END)  # Saturday
+        reference = dt.datetime(2025, 8, 16, HR_RESULT_END)  # Saturday
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 8, 16, HR_RESULT_END)
+        expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_today_is_saturday_after_end(self):
-        reference = datetime.datetime(2025, 8, 16, HR_RESULT_END, 1)  # Saturday
+        reference = dt.datetime(2025, 8, 16, HR_RESULT_END, 1)  # Saturday
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 8, 16, HR_RESULT_END)
+        expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_today_is_sunday(self):
-        reference = datetime.datetime(2025, 8, 17)  # Sunday
+        reference = dt.datetime(2025, 8, 17)  # Sunday
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 8, 16, HR_RESULT_END)
+        expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_today_is_monday(self):
-        reference = datetime.datetime(2025, 8, 18)  # Monday
+        reference = dt.datetime(2025, 8, 18)  # Monday
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 8, 16, HR_RESULT_END)
+        expected = dt.datetime(2025, 8, 16, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_today_is_friday(self):
-        reference = datetime.datetime(2025, 8, 15)  # Friday
+        reference = dt.datetime(2025, 8, 15)  # Friday
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 8, 9, HR_RESULT_END)
+        expected = dt.datetime(2025, 8, 9, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_christmas_day_before_start(self):
-        reference = datetime.datetime(2025, 12, 25, HR_RESULT_START - 1, 59)
+        reference = dt.datetime(2025, 12, 25, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 20, HR_RESULT_END) # Saturday before Christmas
+        expected = dt.datetime(2025, 12, 20, HR_RESULT_END) # Saturday before Christmas
         self.assertEqual(result, expected)
 
     def test_christmas_day_after_start(self):
-        reference = datetime.datetime(2025, 12, 25, HR_RESULT_START)
+        reference = dt.datetime(2025, 12, 25, HR_RESULT_START)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 25, HR_RESULT_END)
+        expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_christmas_day_before_end(self):
-        reference = datetime.datetime(2025, 12, 25, HR_RESULT_END)
+        reference = dt.datetime(2025, 12, 25, HR_RESULT_END)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 25, HR_RESULT_END)
+        expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_christmas_day_after_end(self):
-        reference = datetime.datetime(2025, 12, 25, HR_RESULT_END, 1)
+        reference = dt.datetime(2025, 12, 25, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 25, HR_RESULT_END)
+        expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_day_after_christmas_day(self):
-        reference = datetime.datetime(2025, 12, 26)
+        reference = dt.datetime(2025, 12, 26)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 25, HR_RESULT_END)
+        expected = dt.datetime(2025, 12, 25, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_sat_after_christmas_day_before_start(self):
-        reference = datetime.datetime(2025, 12, 27, HR_RESULT_START - 1, 59)
+        reference = dt.datetime(2025, 12, 27, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 25, HR_RESULT_END) # Christmas
+        expected = dt.datetime(2025, 12, 25, HR_RESULT_END) # Christmas
         self.assertEqual(result, expected)
 
     def test_sat_after_christmas_day_after_start(self):
-        reference = datetime.datetime(2025, 12, 27, HR_RESULT_START)
+        reference = dt.datetime(2025, 12, 27, HR_RESULT_START)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 27, HR_RESULT_END)
+        expected = dt.datetime(2025, 12, 27, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_sat_after_christmas_day_before_end(self):
-        reference = datetime.datetime(2025, 12, 27, HR_RESULT_END)
+        reference = dt.datetime(2025, 12, 27, HR_RESULT_END)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 27, HR_RESULT_END)
+        expected = dt.datetime(2025, 12, 27, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_sat_after_christmas_day_after_end(self):
-        reference = datetime.datetime(2025, 12, 27, HR_RESULT_END, 1)
+        reference = dt.datetime(2025, 12, 27, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 27, HR_RESULT_END)
+        expected = dt.datetime(2025, 12, 27, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_new_years_day_before_start(self):
-        reference = datetime.datetime(2026, 1, 1, HR_RESULT_START - 1, 59)
+        reference = dt.datetime(2026, 1, 1, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2025, 12, 27, HR_RESULT_END) # Saturday before NY
+        expected = dt.datetime(2025, 12, 27, HR_RESULT_END) # Saturday before NY
         self.assertEqual(result, expected)
 
     def test_new_years_day_after_start(self):
-        reference = datetime.datetime(2026, 1, 1, HR_RESULT_START)
+        reference = dt.datetime(2026, 1, 1, HR_RESULT_START)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 1, HR_RESULT_END)
+        expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_new_years_day_before_end(self):
-        reference = datetime.datetime(2026, 1, 1, HR_RESULT_END)
+        reference = dt.datetime(2026, 1, 1, HR_RESULT_END)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 1, HR_RESULT_END)
+        expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_new_years_day_after_end(self):
-        reference = datetime.datetime(2026, 1, 1, HR_RESULT_END, 1)
+        reference = dt.datetime(2026, 1, 1, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 1, HR_RESULT_END)
+        expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_day_after_new_years_day(self):
-        reference = datetime.datetime(2026, 1, 2)
+        reference = dt.datetime(2026, 1, 2)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 1, HR_RESULT_END)
+        expected = dt.datetime(2026, 1, 1, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_sat_after_new_years_day_before_start(self):
-        reference = datetime.datetime(2026, 1, 3, HR_RESULT_START - 1, 59)
+        reference = dt.datetime(2026, 1, 3, HR_RESULT_START - 1, 59)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 1, HR_RESULT_END) # NY
+        expected = dt.datetime(2026, 1, 1, HR_RESULT_END) # NY
         self.assertEqual(result, expected)
 
     def test_sat_after_new_years_day_after_start(self):
-        reference = datetime.datetime(2026, 1, 3, HR_RESULT_START)
+        reference = dt.datetime(2026, 1, 3, HR_RESULT_START)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 3, HR_RESULT_END)
+        expected = dt.datetime(2026, 1, 3, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_sat_after_new_years_day_before_end(self):
-        reference = datetime.datetime(2026, 1, 3, HR_RESULT_END)
+        reference = dt.datetime(2026, 1, 3, HR_RESULT_END)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 3, HR_RESULT_END)
+        expected = dt.datetime(2026, 1, 3, HR_RESULT_END)
         self.assertEqual(result, expected)
 
     def test_sat_after_new_years_day_after_end(self):
-        reference = datetime.datetime(2026, 1, 3, HR_RESULT_END, 1)
+        reference = dt.datetime(2026, 1, 3, HR_RESULT_END, 1)
         result = most_recent_parkrun(reference)
-        expected = datetime.datetime(2026, 1, 3, HR_RESULT_END)
+        expected = dt.datetime(2026, 1, 3, HR_RESULT_END)
         self.assertEqual(result, expected)
 
 class TestMaxParkrunsInYear(unittest.TestCase):
@@ -329,46 +329,46 @@ class TestMaxParkrunsInYear(unittest.TestCase):
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
     @parameterized.expand([
-        (datetime.date(2026, 1, 1), 1, "New Year's Day only"),
-        (datetime.date(2026, 9, 20), 39, "Through 20 September"),
-        (datetime.date(2026, 12, 24), 52, "Before Christmas Day"),
-        (datetime.date(2026, 12, 25), 53, "Including Christmas Day"),
+        (dt.date(2026, 1, 1), 1, "New Year's Day only"),
+        (dt.date(2026, 9, 20), 39, "Through 20 September"),
+        (dt.date(2026, 12, 24), 52, "Before Christmas Day"),
+        (dt.date(2026, 12, 25), 53, "Including Christmas Day"),
     ])
-    def test_max_parkruns_in_year_to_date(self, end_date: datetime.date, expected: int, description: str):
+    def test_max_parkruns_in_year_to_date(self, end_date: dt.date, expected: int, description: str):
         got: int = max_parkruns_in_year(end_date.year, end_date=end_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
     @parameterized.expand([
-        (datetime.date(2025, 1, 1), 0, "Before the requested year"),
-        (datetime.date(2028, 1, 1), 54, "After the requested year"),
+        (dt.date(2025, 1, 1), 0, "Before the requested year"),
+        (dt.date(2028, 1, 1), 54, "After the requested year"),
     ])
-    def test_end_date_outside_requested_year(self, end_date: datetime.date, expected: int, description: str):
+    def test_end_date_outside_requested_year(self, end_date: dt.date, expected: int, description: str):
         got: int = max_parkruns_in_year(2026, end_date=end_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
     @parameterized.expand([
-        (datetime.date(2026, 1, 1), 54, "From New Year's Day"),
-        (datetime.date(2026, 1, 2), 53, "After New Year's Day, from Friday"),
-        (datetime.date(2026, 1, 3), 53, "From first Saturday"),
-        (datetime.date(2026, 1, 4), 52, "After first Saturday"),
-        (datetime.date(2026, 12, 25), 2, "From Christmas Day"),
-        (datetime.date(2026, 12, 26), 1, "From last Saturday"),
-        (datetime.date(2026, 12, 27), 0, "After last Saturday"),
+        (dt.date(2026, 1, 1), 54, "From New Year's Day"),
+        (dt.date(2026, 1, 2), 53, "After New Year's Day, from Friday"),
+        (dt.date(2026, 1, 3), 53, "From first Saturday"),
+        (dt.date(2026, 1, 4), 52, "After first Saturday"),
+        (dt.date(2026, 12, 25), 2, "From Christmas Day"),
+        (dt.date(2026, 12, 26), 1, "From last Saturday"),
+        (dt.date(2026, 12, 27), 0, "After last Saturday"),
     ])
-    def test_max_parkruns_in_year_from_date(self, start_date: datetime.date, expected: int, description: str):
+    def test_max_parkruns_in_year_from_date(self, start_date: dt.date, expected: int, description: str):
         got: int = max_parkruns_in_year(start_date.year, start_date=start_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
     @parameterized.expand([
-        (datetime.date(2026, 3, 1), datetime.date(2026, 3, 31), 4, "March"),
-        (datetime.date(2026, 3, 7), datetime.date(2026, 3, 7), 1, "Single Saturday"),
-        (datetime.date(2026, 3, 8), datetime.date(2026, 3, 13), 0, "Sunday to Friday"),
-        (datetime.date(2026, 12, 20), datetime.date(2026, 12, 31), 2, "Christmas Day and the Saturday after"),
-        (datetime.date(2025, 6, 1), datetime.date(2027, 6, 1), 54, "Period spanning the whole year"),
-        (datetime.date(2026, 6, 1), datetime.date(2026, 5, 1), 0, "Start after end"),
-        (datetime.date(2027, 1, 1), None, 0, "Start after the requested year"),
+        (dt.date(2026, 3, 1), dt.date(2026, 3, 31), 4, "March"),
+        (dt.date(2026, 3, 7), dt.date(2026, 3, 7), 1, "Single Saturday"),
+        (dt.date(2026, 3, 8), dt.date(2026, 3, 13), 0, "Sunday to Friday"),
+        (dt.date(2026, 12, 20), dt.date(2026, 12, 31), 2, "Christmas Day and the Saturday after"),
+        (dt.date(2025, 6, 1), dt.date(2027, 6, 1), 54, "Period spanning the whole year"),
+        (dt.date(2026, 6, 1), dt.date(2026, 5, 1), 0, "Start after end"),
+        (dt.date(2027, 1, 1), None, 0, "Start after the requested year"),
     ])
-    def test_max_parkruns_in_year_between_dates(self, start_date: datetime.date, end_date: datetime.date | None, expected: int, description: str):
+    def test_max_parkruns_in_year_between_dates(self, start_date: dt.date, end_date: dt.date | None, expected: int, description: str):
         got: int = max_parkruns_in_year(2026, start_date, end_date)
         self.assertEqual(got, expected, f"{description}: expected {expected} but got {got}")
 
@@ -382,7 +382,7 @@ class TestActivityGraph(unittest.TestCase):
         (2024, 12, 2025, 1, 2),
     ])
     def test_num_months(self, start_year: int, start_month: int, end_year: int, end_month: int, expected: int):
-        self.assertEqual(_get_num_months(datetime.date(start_year, start_month, 1), datetime.date(end_year, end_month, 1)), expected)
+        self.assertEqual(_get_num_months(dt.date(start_year, start_month, 1), dt.date(end_year, end_month, 1)), expected)
 
 class TestMyStrToBool(unittest.TestCase):
     ENV_VAR_NAME: str = "CACHE_FORCE_VALID"
@@ -437,29 +437,29 @@ class TestMyStrToBool(unittest.TestCase):
 
 class TestProjectedAgeRange(unittest.TestCase):
     @parameterized.expand([
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2026, 9, 19), 25, 29, "Same day"),
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2026, 9, 20), 25, 30, "Day after"),
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2027, 9, 18), 25, 30, "A year minus a day after"),
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2027, 9, 19), 26, 30, "A year after"),
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2027, 9, 20), 26, 31, "A year and a day after"),
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2028, 9, 18), 26, 31, "Two years minus a day after leap year"),
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2028, 9, 19), 27, 31, "Two years after leap year"),
-        (25, 29, datetime.date(2026, 9, 19), datetime.date(2028, 9, 20), 27, 32, "Two years and a day after leap year"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2028, 9, 19), 25, 29, "Same day leap year"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2028, 9, 20), 25, 30, "Day after leap year"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2029, 9, 18), 25, 30, "A year minus a day after leap year"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2029, 9, 19), 26, 30, "A year after leap year"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2029, 9, 20), 26, 31, "A year and a day after leap year"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2030, 9, 18), 26, 31, "Two years minus a day after"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2030, 9, 19), 27, 31, "Two years after"),
-        (25, 29, datetime.date(2028, 9, 19), datetime.date(2030, 9, 20), 27, 32, "Two years and a day after"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2026, 9, 19), 25, 29, "Same day"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2026, 9, 20), 25, 30, "Day after"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2027, 9, 18), 25, 30, "A year minus a day after"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2027, 9, 19), 26, 30, "A year after"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2027, 9, 20), 26, 31, "A year and a day after"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2028, 9, 18), 26, 31, "Two years minus a day after leap year"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2028, 9, 19), 27, 31, "Two years after leap year"),
+        (25, 29, dt.date(2026, 9, 19), dt.date(2028, 9, 20), 27, 32, "Two years and a day after leap year"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2028, 9, 19), 25, 29, "Same day leap year"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2028, 9, 20), 25, 30, "Day after leap year"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2029, 9, 18), 25, 30, "A year minus a day after leap year"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2029, 9, 19), 26, 30, "A year after leap year"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2029, 9, 20), 26, 31, "A year and a day after leap year"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2030, 9, 18), 26, 31, "Two years minus a day after"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2030, 9, 19), 27, 31, "Two years after"),
+        (25, 29, dt.date(2028, 9, 19), dt.date(2030, 9, 20), 27, 32, "Two years and a day after"),
     ])
     def test_projected_age_range(
         self,
         start_min_age: int,
         start_max_age: int,
-        date_of_age_category: datetime.date,
-        today: datetime.date,
+        date_of_age_category: dt.date,
+        today: dt.date,
         expected_min_age: int,
         expected_max_age: int,
         description: str,
@@ -576,10 +576,10 @@ class TestPeriodicTable(unittest.TestCase):
         park = make_event(3, "Park")
         # Most recent first
         results = [
-            make_result(park, datetime.date(2026, 4, 25), 4),
-            make_result(hill, datetime.date(2026, 4, 18), 3),
-            make_result(heath, datetime.date(2026, 4, 11), 2),
-            make_result(heath, datetime.date(2026, 4, 4), 1),
+            make_result(park, dt.date(2026, 4, 25), 4),
+            make_result(hill, dt.date(2026, 4, 18), 3),
+            make_result(heath, dt.date(2026, 4, 11), 2),
+            make_result(heath, dt.date(2026, 4, 4), 1),
         ]
         runner = make_runner(results)
 
@@ -717,7 +717,7 @@ class TestLatestUpdateMap(unittest.TestCase):
         event2 = make_event(2, "Park 2", 52.0, 1.0)
         event_runners = {event1: [make_runner(name="Alice"), make_runner(name="Bob & co")], event2: [make_runner(name="Carol")]}
         with patch("parkrun.maps.latest_update_map.map_events") as map_events:
-            latest_update_map(event_runners, datetime.date(2026, 10, 17))
+            latest_update_map(event_runners, dt.date(2026, 10, 17))
         map_events.assert_called_once()
         events, _, colour, popup_html = map_events.call_args.args
         self.assertEqual(list(events), [event1, event2])
@@ -728,7 +728,7 @@ class TestLatestUpdateMap(unittest.TestCase):
 
     def test_no_events_no_map(self):
         with patch("parkrun.maps.latest_update_map.map_events") as map_events:
-            latest_update_map({}, datetime.date(2026, 10, 17))
+            latest_update_map({}, dt.date(2026, 10, 17))
         map_events.assert_not_called()
 
 class TestLonDoneMap(unittest.TestCase):
@@ -785,9 +785,9 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
     def setUp(self):
         self.event_a: Event = make_event(1, "Alpha")
         self.event_b: Event = make_event(2, "Beta")
-        self.event_results: dict[tuple[str, datetime.date], EventResult] = {
-            ("Alpha", datetime.date(2026, 4, 11)): self.make_event_result(self.event_a, [(2, "SM30-34"), (1, "VM35-39"), (4, None)], 3),
-            ("Beta", datetime.date(2026, 4, 4)): self.make_event_result(self.event_b, [(1, "SM30-34")], 10),
+        self.event_results: dict[tuple[str, dt.date], EventResult] = {
+            ("Alpha", dt.date(2026, 4, 11)): self.make_event_result(self.event_a, [(2, "SM30-34"), (1, "VM35-39"), (4, None)], 3),
+            ("Beta", dt.date(2026, 4, 4)): self.make_event_result(self.event_b, [(1, "SM30-34")], 10),
         }
 
     @staticmethod
@@ -796,9 +796,9 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
             EventRunnerResult(DUMMY_POSITION, "Name", id_, "Male", AgeCategory(age_category) if age_category is not None else None, DUMMY_AGE_GRADE, "", "", "", DUMMY_TIME)
             for id_, age_category in runners
         ]
-        return EventResult(event, 1, datetime.date(2026, 4, 11), event_runner_results, num_finishers)
+        return EventResult(event, 1, dt.date(2026, 4, 11), event_runner_results, num_finishers)
 
-    def fake_fetch_event_result(self, location_name: str, event_date: datetime.date) -> EventResult:
+    def fake_fetch_event_result(self, location_name: str, event_date: dt.date) -> EventResult:
         if (location_name, event_date) not in self.event_results:
             raise ParkrunException("No cache")
         return self.event_results[(location_name, event_date)]
@@ -808,11 +808,11 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
             return format_events(results, extra)
 
     def test_no_extra(self):
-        self.assertEqual(format_events([make_result(self.event_a), make_result(self.event_b, datetime.date(2026, 4, 4))]), "2026-04-04 Beta; 2026-04-11 Alpha")
+        self.assertEqual(format_events([make_result(self.event_a), make_result(self.event_b, dt.date(2026, 4, 4))]), "2026-04-04 Beta; 2026-04-11 Alpha")
 
     def test_age_category_per_result(self):
         runner = make_runner()
-        results = [make_result(self.event_a), make_result(self.event_b, datetime.date(2026, 4, 4))]
+        results = [make_result(self.event_a), make_result(self.event_b, dt.date(2026, 4, 4))]
         self.assertEqual(self.format(results, lambda result: age_category_at(runner, result)), "2026-04-04 Beta when SM30-34; 2026-04-11 Alpha when VM35-39")
 
     def test_age_category_unknown(self):
@@ -829,7 +829,7 @@ class TestRunnerStatsEventInfo(unittest.TestCase):
         self.assertEqual(self.format([make_result(self.event_a)], lambda result: age_category_at(runner, result)), "2026-04-11 Alpha")
 
     def test_num_finishers(self):
-        results = [make_result(self.event_a), make_result(self.event_b, datetime.date(2026, 4, 4)), make_result(make_event(3, "Gamma"))]
+        results = [make_result(self.event_a), make_result(self.event_b, dt.date(2026, 4, 4)), make_result(make_event(3, "Gamma"))]
         self.assertEqual(self.format(results, num_finishers_at), "2026-04-04 Beta of 10; 2026-04-11 Alpha of 3; 2026-04-11 Gamma")
 
     def test_discontinued(self):
@@ -1083,7 +1083,7 @@ class TestNextEvent(unittest.TestCase):
         with patch("parkrun.tables.achievements.next_event.fetch_runner_results") as fetch_runner_results:
             for runner_ids in ([], [1, 2]):
                 with self.assertRaisesRegex(ValueError, "exactly one parkrunner"):
-                    next_event(runner_ids, datetime.date.min, datetime.date.max)
+                    next_event(runner_ids, dt.date.min, dt.date.max)
             fetch_runner_results.assert_not_called()
 
     def run_command(
@@ -1117,7 +1117,7 @@ class TestNextEvent(unittest.TestCase):
                 patch(map_target) as map_func,
                 redirect_stdout(out),
             ):
-                command([1], datetime.date.min, datetime.date.max)
+                command([1], dt.date.min, dt.date.max)
         finally:
             location_achievements.cache_clear()
         map_func.assert_called_once()

@@ -2,7 +2,7 @@
 Print a table with statistics about each given parkrunner side-by-side.
 """
 
-import datetime
+import datetime as dt
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -69,7 +69,7 @@ def num_finishers_at(result: RunnerResult) -> str | None:
 def format_iterable(iterable: Iterable[Any]) -> str:
     return ", ".join(sorted(map(str, iterable)))
 
-def format_streak(streak: int, start: datetime.date, end: datetime.date) -> str:
+def format_streak(streak: int, start: dt.date, end: dt.date) -> str:
     if streak == 0:
         return "0"
 
@@ -78,14 +78,14 @@ def format_streak(streak: int, start: datetime.date, end: datetime.date) -> str:
 
     return f"{streak} ({start} - {end})"
 
-def format_floating_streak(streak: int, stretches: list[tuple[datetime.date, datetime.date]]) -> str:
+def format_floating_streak(streak: int, stretches: list[tuple[dt.date, dt.date]]) -> str:
     if streak == 0:
         return "0"
 
     ranges: str = ", ".join(f"{start} - {end}" if start != end else f"{end}" for start, end in stretches)
     return f"{streak} ({ranges})"
 
-def get_stats(start_date: datetime.date, end_date: datetime.date) -> tuple[tuple[str, Callable[[Runner], Any]], ...]:
+def get_stats(start_date: dt.date, end_date: dt.date) -> tuple[tuple[str, Callable[[Runner], Any]], ...]:
     """
     Return the statistics to display as pairs of the name of the statistic and a
     function to calculate it from a runner, whose results are only those between
@@ -94,7 +94,7 @@ def get_stats(start_date: datetime.date, end_date: datetime.date) -> tuple[tuple
 
     # The end date defaults to forever so limit it to today since there can't be
     # any results after then anyway
-    last_date: datetime.date = min(end_date, datetime.date.today())
+    last_date: dt.date = min(end_date, dt.date.today())
     max_parkruns: int = max_parkruns_in_year(last_date.year, start_date, last_date)
     when: str = f"{last_date.year} (/{max_parkruns})"
 
@@ -128,7 +128,7 @@ def get_stats(start_date: datetime.date, end_date: datetime.date) -> tuple[tuple
         ("PC-Index"                  , lambda runner: f"{runner.pc_index}"),
     )
 
-def runner_stats(runner_ids: Iterable[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def runner_stats(runner_ids: Iterable[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table with statistics about each given parkrunner side-by-side.
     """

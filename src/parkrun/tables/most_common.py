@@ -3,7 +3,7 @@ Print a table with a thing about the parkrunner sorted by how many times that
 thing occurred, side-by-side for each given parkrunner.
 """
 
-import datetime
+import datetime as dt
 from collections import Counter
 from collections.abc import Callable
 from itertools import zip_longest
@@ -25,8 +25,8 @@ def _format_thing_count(thing: Any, count: int) -> str:
 def most_common_things_runner(
     runner_ids: list[int],
     runner_to_counter: Callable[[Runner], Counter[Any]],
-    start_date: datetime.date,
-    end_date: datetime.date,
+    start_date: dt.date,
+    end_date: dt.date,
     format_thing: Callable[[Any, int], str] = _format_thing_count,
     sort_key: Callable[[Any, int], float] | None = None,
 ) -> None:
@@ -63,7 +63,7 @@ def most_common_things_runner(
         rank += 1
     print(table.draw())
 
-def most_common_things_result(runner_ids: list[int], result_to_thing: Callable[[RunnerResult], Any], start_date: datetime.date, end_date: datetime.date) -> None:
+def most_common_things_result(runner_ids: list[int], result_to_thing: Callable[[RunnerResult], Any], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table with a column for each parkrunner where the column is the
     list of the things in order from most common to least common. The thing is
@@ -77,14 +77,14 @@ def most_common_things_result(runner_ids: list[int], result_to_thing: Callable[[
     """
     most_common_things_runner(runner_ids, lambda runner: Counter(map(result_to_thing, runner.results)), start_date, end_date)
 
-def most_common_month(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def most_common_month(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table of the most common months of the year during which the given
     parkrunners have run.
     """
     most_common_things_result(runner_ids, lambda result: result.date.strftime("%b"), start_date, end_date)
 
-def most_common_year(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def most_common_year(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table of the most common years during which the given parkrunners
     have run in order from the highest percentage of possible parkruns completed
@@ -95,7 +95,7 @@ def most_common_year(runner_ids: list[int], start_date: datetime.date, end_date:
 
     # The end date defaults to forever so limit it to today since parkruns in the
     # future can't have been run yet
-    last_date: datetime.date = min(end_date, datetime.date.today())
+    last_date: dt.date = min(end_date, dt.date.today())
 
     def percentage(year: int, count: int) -> float:
         max_count: int = max_parkruns_in_year(year, start_date, last_date)
@@ -114,28 +114,28 @@ def most_common_year(runner_ids: list[int], start_date: datetime.date, end_date:
         percentage,
     )
 
-def most_common_location(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def most_common_location(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table of the most common locations the given parkrunners have run
     at.
     """
     most_common_things_runner(runner_ids, lambda runner: runner.locations_counter, start_date, end_date)
 
-def most_common_location_initial(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def most_common_location_initial(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table of the most common first letters of parkrun locations that the
     given parkrunners have run at (including duplicate locations).
     """
     most_common_things_result(runner_ids, lambda result: result.location.name[0], start_date, end_date)
 
-def most_common_time_seconds(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def most_common_time_seconds(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table of the most common seconds at the end of the time out of all
     the given parkrunners' results.
     """
     most_common_things_result(runner_ids, lambda result: result.time.timedelta.seconds % 60, start_date, end_date)
 
-def most_common_country(runner_ids: list[int], start_date: datetime.date, end_date: datetime.date) -> None:
+def most_common_country(runner_ids: list[int], start_date: dt.date, end_date: dt.date) -> None:
     """
     Print a table of the most common countries that the given parkrunners have
     run parkrun(s) in.
