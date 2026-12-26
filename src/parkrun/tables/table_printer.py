@@ -67,13 +67,13 @@ class TablePrinter:
         if not incremental:
             return
 
-        self._table.set_cols_width(self.calc_col_widths(widths, max_width))
+        self._col_widths: list[int] = self.calc_col_widths(widths, max_width)
 
         # Print the header row without the bottom line (it adds a bottom border
         # in addition to the header border despite there being no non-header
         # rows), keeping the bottom line in case there are no rows
         self._header_bottom_border: str
-        header_text, self._header_bottom_border = self._table.reset().header(self._headers).draw().rsplit("\n", 1)
+        header_text, self._header_bottom_border = self._table.reset().set_cols_width(self._col_widths).header(self._headers).draw().rsplit("\n", 1)
         self._print(header_text)
 
     def __enter__(self) -> Self:
@@ -166,7 +166,7 @@ class TablePrinter:
 
         # Print the row without the top border since it is the same as the
         # bottom of the header or previous row
-        self._print(self._table.reset().add_row(row).draw().split("\n", 1)[1])
+        self._print(self._table.reset().set_cols_width(self._col_widths).add_row(row).draw().split("\n", 1)[1])
         self._has_printed_row = True
 
     def finish(self) -> None:
