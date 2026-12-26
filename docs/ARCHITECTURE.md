@@ -17,25 +17,35 @@ Everything lives under `src/parkrun/`:
 
 Logging goes to stderr and is filtered to the `parkrun` package and `__main__` loggers, so use `logging.getLogger(__name__)`.
 
-## Tests and checks
+## Development
 
-`src/tests.py` uses `unittest` with `parameterized`. Tests build model objects directly and never hit the network.
+### Environment and dependencies
+
+Dependencies are managed with uv (see `README.md` for installing it). `uv sync` creates `.venv` and installs the package (editable), its dependencies and the `dev` dependency group (ruff, basedpyright, parameterized) at the versions in `uv.lock`.
+
+- Add or remove dependencies with `uv add` / `uv remove` (`--dev` for the dev group). They update `pyproject.toml` and `uv.lock` together, so commit both.
+- Upgrade the locked versions with `uv lock --upgrade`, then `uv sync`.
+
+Run commands in the environment in any of these ways:
+
+- Activate it with `source .venv/bin/activate` and run commands as shown below. This is handy for running `prcli` repeatedly.
+- Prefix each command with `uv run`, e.g. `uv run ruff check`. Nothing needs activating, so this suits scripts and CI.
+- Run the tools in `.venv/bin` directly, e.g. `.venv/bin/ruff check`. This needs neither activation nor uv, so agents use it (see `AGENTS.md`).
+
+basedpyright finds `.venv` in the project root by itself and resolves imports from it, so `.venv/bin/basedpyright` works without activating the environment.
+
+### Tests and checks
+
+Run all three after every change and before committing. They should all pass with no errors.
 
 ```bash
-python src/tests.py                          # all tests
-cd src && python -m unittest tests.TestStreaks  # one class (or tests.TestStreaks.<method>)
+python src/tests.py              # tests: all of them
+python src/tests.py TestStreaks  # tests: one class (or TestStreaks.<method>)
+ruff check                       # lint (add --fix to apply safe automatic fixes)
+basedpyright                     # type check
 ```
 
-Lint with ruff and type check with basedpyright, both configured in `pyproject.toml`. Run them along with the tests after every change and before committing; all three should pass with no errors. Neither runs any code, so they are safe to run at any time.
-
-```bash
-ruff check        # lint (add --fix to apply safe automatic fixes)
-basedpyright      # type check
-```
-
-basedpyright resolves imports using the active Python interpreter, so activate the virtual environment first (or pass `--pythonpath <venv>/bin/python`), otherwise it reports installed packages such as `folium` as missing.
-
-Install the test and check dependencies with `pip install -e '.[test]'`.
+`src/tests.py` uses `unittest` with `parameterized`. Tests build model objects directly and never hit the network. ruff and basedpyright are configured in `pyproject.toml`. Neither runs any code, so they are safe to run at any time.
 
 ## Files
 

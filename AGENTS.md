@@ -15,8 +15,10 @@ Scrapes the parkrun website and prints stat tables / shows graphs about parkrunn
 
 ## Tests and checks
 
-After changing code, run all three in the venv and fix any errors before finishing:
+After changing code, run all three and fix any errors before finishing. See "Development" in `docs/ARCHITECTURE.md` for details.
 
-- Tests: `python src/tests.py` (one class: `python src/tests.py <class>`)
-- Lint: `ruff check`
-- Type check: `basedpyright`
+- Tests: `.venv/bin/python src/tests.py` (one class: `.venv/bin/python src/tests.py <class>`)
+- Lint: `.venv/bin/ruff check`
+- Type check: `.venv/bin/basedpyright`
+
+Run the tools in `.venv` directly like this. Don't run `uv`, and don't activate `.venv`, since activation doesn't carry between shell commands. The user manages the environment with uv. If `.venv` is missing or out of date with `uv.lock`, ask them to run `uv sync`. Don't add, remove or upgrade dependencies without asking.

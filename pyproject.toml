@@ -32,8 +32,8 @@ dependencies = [
 [project.scripts]
 prcli = "parkrun.cli:cli"
 
-[project.optional-dependencies]
-test = [
+[dependency-groups]
+dev = [
     "basedpyright",
     "parameterized",
     "ruff",

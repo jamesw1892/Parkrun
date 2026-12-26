@@ -106,15 +106,18 @@ $ prcli londone_map darren_wood
 
 ## Installation
 
-From the root directory of the repo:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). Then from the root directory of the repo run `uv sync` to create a virtual environment in `.venv/` and install the package and the locked dependencies into it.
 
-```bash
-python3 -m venv pyvenv  # Create a virtual environment in the pyvenv directory
-source pyvenv/bin/activate  # Activate the virtual environment
-pip install .  # Install the package and its dependencies into the virtual environment
-```
+Then either:
 
-Now the `prcli` script is on PATH.
+- activate the environment with `source .venv/bin/activate`, after which `prcli` and `python` use it directly, or
+- prefix commands with `uv run`, e.g. `uv run prcli`, which uses the environment without activating it.
+
+The commands below assume the environment is activated.
+
+Without uv, `pip install .` into a virtual environment also works, but doesn't use the locked dependency versions.
+
+For development (tests, lint, type check, adding dependencies), see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#development).
 
 ## Usage
 
